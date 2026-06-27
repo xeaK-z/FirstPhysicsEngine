@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(FirstPhysicsEngine)
 
 set(CMAKE_CXX_STANDARD 17)
-set(This ExampleTests)
+set(This V2)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -18,13 +18,14 @@ enable_testing()
 
 # ------- APP --------------
 
-add_executable(FirstPhysicsEngine src/main.cpp)
+#add_executable(FirstPhysicsEngine src/main.cpp
+ # src/Vector2.hpp)
 
 
 # ------- TESTING -----------------
 
 
-add_executable(${This} tests/exampletest.cpp)
+add_executable(${This} tests/Vector2.cpp src/Vector2.cpp)
 target_link_libraries(${This} gtest_main)
 
 add_test(
