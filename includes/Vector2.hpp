@@ -6,5 +6,9 @@ class Vector2{
         double x;
         double y;
 
-        Vector2(double x=0, double y=0);
+       Vector2(double x=0, double y=0);
+    
+       Vector2 operator+(const Vector2& other) const;
+       bool operator==(const Vector2& other) const;
+
 };
