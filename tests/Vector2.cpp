@@ -18,4 +18,13 @@ TEST(Vector2Tests, AddingVectors){
     EXPECT_EQ(Vector2(6, 3), v3);
 }
 
+TEST(Vector2Tests, IncorrectResultOfAddingVectors){
+    Vector2 v1(1,0);
+    Vector2 v2(5,3);
+
+    Vector2 v3 = v1 + v2;
+
+    EXPECT_NE(Vector2(), v3);
+}
+
 
