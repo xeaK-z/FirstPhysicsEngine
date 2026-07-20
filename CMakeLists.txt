@@ -4,6 +4,9 @@ project(FirstPhysicsEngine)
 set(CMAKE_CXX_STANDARD 17)
 set(This V2)
 
+find_package(glfw3 CONFIG REQUIRED)
+find_package(glad CONFIG REQUIRED)
+
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -25,8 +28,13 @@ enable_testing()
 # ------- TESTING -----------------
 
 
-add_executable(${This} tests/Vector2.cpp src/Vector2.cpp)
-target_link_libraries(${This} gtest_main)
+add_executable(${This} src/main.cpp tests/Vector2.cpp src/Vector2.cpp)
+target_link_libraries(${This} PRIVATE
+  glfw
+  glad::glad
+  gtest_main
+)
+
 
 add_test(
     NAME ${This}
