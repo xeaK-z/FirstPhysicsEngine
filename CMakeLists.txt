@@ -28,7 +28,14 @@ enable_testing()
 # ------- TESTING -----------------
 
 
-add_executable(${This} src/main.cpp tests/Vector2.cpp src/Vector2.cpp)
+add_executable(${This} src/main.cpp src/shader.cpp tests/Vector2.cpp src/Vector2.cpp
+ 
+)
+
+target_include_directories(${This} PRIVATE
+    includes
+)
+
 target_link_libraries(${This} PRIVATE
   glfw
   glad::glad
