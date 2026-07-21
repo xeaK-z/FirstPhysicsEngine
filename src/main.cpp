@@ -37,6 +37,8 @@ int main()
         0.5f, -0.5f, 0.0f // bottom right corner
     };
 
+    glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
+
     unsigned int indices[] = {
         0, 1, 2,
         3, 1, 2
@@ -60,14 +62,39 @@ int main()
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
-
+    glm::mat4 model = glm::mat4(1.0f); 
+    model = glm::translate(model, cubePosition);
     
+    glm::mat4 view = glm::lookAt(
+    glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
+    glm::vec3(0.0f, 0.0f, 0.0f),  // looking at position in world
+    glm::vec3(0.0f, 1.0f, 0.0f)   // up
+    );
+
+    glm::mat4 projection = glm::perspective(
+    glm::radians(45.0f),
+    800.0f / 600.0f,
+    0.1f,
+    100.0f
+    );
+
+    shaderProgram.use();
+
+    int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+
+    int viewLoc = glGetUniformLocation(shaderProgram.ID, "view");
+    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
+    int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
+    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+
     while(!glfwWindowShouldClose(window)){
         // process user input
         processInput(window);
 
         shaderProgram.use();
-                
+         
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         glfwSwapBuffers(window);
