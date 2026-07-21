@@ -6,6 +6,7 @@ set(This V2)
 
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -40,6 +41,7 @@ target_link_libraries(${This} PRIVATE
   glfw
   glad::glad
   gtest_main
+  glm::glm
 )
 
 
