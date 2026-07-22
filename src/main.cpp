@@ -1,3 +1,5 @@
+#define GLM_ENABLE_EXPERIMENTAL
+
 // ****
 #include <filesystem>
 #include <iostream>
@@ -10,12 +12,12 @@
 
 
 // ****
+#include <glm/gtx/string_cast.hpp>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include "shader.hpp"
 
-
-
+glm::vec3 GRAVITY = glm::vec3(0, -0.001f, 0);
 
 void processInput(GLFWwindow *window);
 
@@ -89,11 +91,29 @@ int main()
     int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
+    glm::vec3 Velocity = glm::vec3(0,0,0); 
+
     while(!glfwWindowShouldClose(window)){
         // process user input
         processInput(window);
 
+         // clear the colorbuffer
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        cubePosition = cubePosition + Velocity;
+        Velocity = Velocity + GRAVITY;
+
+        glm::mat4 model = glm::mat4(1.0f); 
+        model = glm::translate(model, cubePosition);
+
         shaderProgram.use();
+
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+        
+        
+
+        
          
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
