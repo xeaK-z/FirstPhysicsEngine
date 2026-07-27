@@ -18,8 +18,11 @@
 #include "shader.hpp"
 
 glm::vec3 GRAVITY = glm::vec3(0, -9.81f, 0);
+bool pause = false;
 
 void processInput(GLFWwindow *window);
+
+
 
 int main()
 {
@@ -115,9 +118,12 @@ int main()
 
     glm::vec3 Velocity = glm::vec3(0,0,0); 
 
+    glm::vec3 normalVector = glm::vec3(0,1,0);
     
     double lastFrame = 0;
     while(!glfwWindowShouldClose(window)){
+
+
         double currentFrame = glfwGetTime();
         double deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
@@ -126,14 +132,16 @@ int main()
         processInput(window);
 
          // clear the colorbuffer
+        
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // render cube 
         glBindVertexArray(VAO);
+        if(!pause){
         cubePosition = cubePosition + Velocity * static_cast<float>(deltaTime);
         Velocity = Velocity + GRAVITY * static_cast<float>(deltaTime);
-
+        }
         glm::mat4 model = glm::mat4(1.0f); 
         model = glm::translate(model, cubePosition);
 
@@ -143,13 +151,26 @@ int main()
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         // render line
-        model = glm::mat4(1.0f); 
-        model = glm::translate(model, linePosition);
+        glm::mat4 lineModel = glm::mat4(1.0f); 
+        lineModel = glm::translate(lineModel, linePosition);
         glBindVertexArray(VAOForFloor);
-        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(lineModel));
         glDrawArrays(GL_LINES, 0, 2);
+        // collision line and cube 
+        // n . p = d
+        float plane_distance = linePosition.y;
+        glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
+        float test = glm::dot(normalVector, glm::vec3(worldPos.x, worldPos.y, worldPos.z) - plane_distance);
+        std::cout << test << '\n';
+
+        if(test < 0){
+            GRAVITY = glm::vec3(0.0f);
+            Velocity = glm::vec3(0.0f);
+        }
 
         glfwSwapBuffers(window);
+        
+        
         glfwPollEvents();
      }
 }
@@ -157,4 +178,7 @@ int main()
 void processInput(GLFWwindow *window){
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
+
+    else if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+        pause = !pause;
 }
