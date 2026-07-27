@@ -17,7 +17,7 @@
 #include <GLFW/glfw3.h>
 #include "shader.hpp"
 
-glm::vec3 GRAVITY = glm::vec3(0, -0.001f, 0);
+glm::vec3 GRAVITY = glm::vec3(0, -9.81f, 0);
 
 void processInput(GLFWwindow *window);
 
@@ -93,7 +93,13 @@ int main()
 
     glm::vec3 Velocity = glm::vec3(0,0,0); 
 
+    double lastFrame = 0;
+
     while(!glfwWindowShouldClose(window)){
+        double currentFrame = glfwGetTime();
+        double deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
         // process user input
         processInput(window);
 
@@ -101,20 +107,15 @@ int main()
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        cubePosition = cubePosition + Velocity;
-        Velocity = Velocity + GRAVITY;
+        cubePosition = cubePosition + Velocity * static_cast<float>(deltaTime);
+        Velocity = Velocity + GRAVITY * static_cast<float>(deltaTime);
 
         glm::mat4 model = glm::mat4(1.0f); 
         model = glm::translate(model, cubePosition);
 
         shaderProgram.use();
 
-        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-        
-        
-
-        
-         
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));   
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         glfwSwapBuffers(window);
