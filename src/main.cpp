@@ -121,6 +121,11 @@ int main()
     glm::vec3 normalVector = glm::vec3(0,1,0);
     
     double lastFrame = 0;
+
+    int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
+
+    glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
+    
     glm::vec3 contactPoints[4];
 
     while(!glfwWindowShouldClose(window)){
