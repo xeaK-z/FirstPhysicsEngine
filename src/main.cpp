@@ -121,6 +121,8 @@ int main()
     glm::vec3 normalVector = glm::vec3(0,1,0);
     
     double lastFrame = 0;
+    glm::vec3 contactPoints[4];
+
     while(!glfwWindowShouldClose(window)){
 
 
@@ -159,15 +161,36 @@ int main()
         // collision line and cube 
         // n . p = d
         float plane_distance = linePosition.y;
-        glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
-        float test = glm::dot(normalVector, glm::vec3(worldPos.x, worldPos.y, worldPos.z) - plane_distance);
-        std::cout << test << '\n';
+        
+        int numOfVertices = std::size(vertices) / 3;
+        
+      //  std::cout << std::size(vertices) / 3 << '\n';
+        unsigned int z = 0;
+        unsigned int contactCount = 0;
+        glm::vec3 contactNormal = normalVector;
+        for(unsigned int i = 0; i < numOfVertices; i++){
+            glm::vec4 testworldPos = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
+            float test = glm::dot(normalVector, glm::vec3(testworldPos.x, testworldPos.y, testworldPos.z) - plane_distance);
 
-        if(test < 0){
-            GRAVITY = glm::vec3(0.0f);
+             if(test < 0){
             Velocity = glm::vec3(0.0f);
+            contactPoints[contactCount] = testworldPos;
+            contactCount++;
+            }
+            z = z + 3;
         }
-
+     //   glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
+       // float test = glm::dot(normalVector, glm::vec3(worldPos.x, worldPos.y, worldPos.z) - plane_distance);
+      //  std::cout << test << '\n';
+    
+       for(unsigned int i = 0; i < contactCount; i++){
+        std::cout << "CONTACT NUMBER" << i + 1<< "\n";
+        std::cout << contactPoints[i].x << ", "
+          << contactPoints[i].y << ", "
+          << contactPoints[i].z << '\n';
+       }
+        
+        
         glfwSwapBuffers(window);
         
         
