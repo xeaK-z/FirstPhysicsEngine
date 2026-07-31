@@ -33,6 +33,7 @@ int main()
     glfwMakeContextCurrent(window);
 
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+    glEnable(GL_PROGRAM_POINT_SIZE);
     Shader shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs");
 
     float verticesForLine[] = {
@@ -72,6 +73,20 @@ int main()
 
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    // Centre Point
+    float centrePoint[] = {0.0f, 0.0f, 0.0f};
+    unsigned int originPointVAO, originPointVBO;
+    glGenVertexArrays(1, &originPointVAO);
+    glGenBuffers(1, &originPointVBO);
+    
+
+    glBindVertexArray(originPointVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, originPointVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(centrePoint), centrePoint, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3*sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
     // Floor 
@@ -147,6 +162,7 @@ int main()
 
         // render cube 
         glBindVertexArray(VAO);
+        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         if(!pause){
         cubePosition = cubePosition + Velocity * static_cast<float>(deltaTime);
         Velocity = Velocity + GRAVITY * static_cast<float>(deltaTime);
@@ -158,8 +174,14 @@ int main()
 
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));   
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+       
+        // render centrePoint of cube
+        glBindVertexArray(originPointVAO);
+        glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
+        glDrawArrays(GL_POINTS, 0, 1);
 
         // render line
+        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         glm::mat4 lineModel = glm::mat4(1.0f); 
         lineModel = glm::translate(lineModel, linePosition);
         glBindVertexArray(VAOForFloor);
