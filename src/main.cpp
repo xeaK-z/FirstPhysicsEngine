@@ -119,6 +119,8 @@ int main()
     glm::vec3 Velocity = glm::vec3(0,0,0); 
 
     glm::vec3 normalVector = glm::vec3(0,1,0);
+    float restitution = 0.7;
+    float inverseMass = 1.0f/ 40.0f;
     
     double lastFrame = 0;
 
@@ -126,10 +128,10 @@ int main()
 
     glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
     
-    glm::vec3 contactPoints[4];
+    
 
     while(!glfwWindowShouldClose(window)){
-
+        glm::vec3 contactPoints[4];
 
         double currentFrame = glfwGetTime();
         double deltaTime = currentFrame - lastFrame;
@@ -178,22 +180,48 @@ int main()
             float test = glm::dot(normalVector, glm::vec3(testworldPos.x, testworldPos.y, testworldPos.z) - plane_distance);
 
              if(test < 0){
-            Velocity = glm::vec3(0.0f);
+           
+           // Velocity = glm::vec3(0.0f);
+            
+             std::cout << Velocity.x << ", " << Velocity.y << ", " << Velocity.z << "\n";
+        float separatingVelocity = glm::dot(normalVector, Velocity);
+        std::cout << "DOT:: " << separatingVelocity << "\n";
+
+        if(separatingVelocity < 0){
+
+            float newSepVelocity = -separatingVelocity * restitution;
+            float deltaVelocity = newSepVelocity - separatingVelocity;
+
+            float impulse = deltaVelocity / inverseMass;
+            std::cout << "impulse " << impulse << "\n";
+            glm::vec3 impulseAppliedToContactNormal = normalVector * impulse;
+            std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
+           Velocity = Velocity + impulseAppliedToContactNormal * inverseMass;
+        }
+
+
+
             contactPoints[contactCount] = testworldPos;
             contactCount++;
             }
             z = z + 3;
         }
-     //   glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
+
+
+
+        //   glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
        // float test = glm::dot(normalVector, glm::vec3(worldPos.x, worldPos.y, worldPos.z) - plane_distance);
       //  std::cout << test << '\n';
-    
+
+        
+      /*
        for(unsigned int i = 0; i < contactCount; i++){
         std::cout << "CONTACT NUMBER" << i + 1<< "\n";
         std::cout << contactPoints[i].x << ", "
           << contactPoints[i].y << ", "
           << contactPoints[i].z << '\n';
        }
+          */
         
         
         glfwSwapBuffers(window);
