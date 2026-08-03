@@ -143,13 +143,16 @@ int main()
 
     glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
     
-    
+    glm::mat3 cubeRotationMatrix = glm::mat3(1.0f); 
+    glm::vec3 axisOfRotation = glm::vec3(0,0,1);
+    glm::vec3 localAngularVelocity = axisOfRotation ;
 
     while(!glfwWindowShouldClose(window)){
+        
         glm::vec3 contactPoints[4];
 
         double currentFrame = glfwGetTime();
-        double deltaTime = currentFrame - lastFrame;
+        float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
         // process user input
@@ -166,9 +169,33 @@ int main()
         if(!pause){
         cubePosition = cubePosition + Velocity * static_cast<float>(deltaTime);
         Velocity = Velocity + GRAVITY * static_cast<float>(deltaTime);
+       
         }
-        glm::mat4 model = glm::mat4(1.0f); 
-        model = glm::translate(model, cubePosition);
+        glm::vec3 angularVelocity = localAngularVelocity;
+        
+        
+        glm::vec3 col1 = cubeRotationMatrix[0];
+        glm::vec3 col2 = cubeRotationMatrix[1];
+        glm::vec3 col3 = cubeRotationMatrix[2];
+
+        
+        glm::vec3 new_col1 = glm::cross(angularVelocity, col1);
+        glm::vec3 new_col2 = glm::cross(angularVelocity, col2);
+        glm::vec3 new_col3 = glm::cross(angularVelocity, col3);
+
+       // std::cout << angularVelocity.x << ", " << angularVelocity.y << ", " << angularVelocity.z << "\n";
+        std::cout << new_col1.x << ", " << new_col1.y << ", " << new_col1.z << "\n";
+      //  exit(0);
+        glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
+        
+        cubeRotationMatrix += derivativeRotationMatrix * deltaTime;
+
+        glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
+        glm::mat4 translation = glm::mat4(1.0f); 
+        translation = glm::translate(model, cubePosition);
+        
+        glm::mat4 model = translation * rotation;
+
 
         shaderProgram.use();
 
@@ -205,9 +232,9 @@ int main()
            
            // Velocity = glm::vec3(0.0f);
             
-             std::cout << Velocity.x << ", " << Velocity.y << ", " << Velocity.z << "\n";
+          //   std::cout << Velocity.x << ", " << Velocity.y << ", " << Velocity.z << "\n";
         float separatingVelocity = glm::dot(normalVector, Velocity);
-        std::cout << "DOT:: " << separatingVelocity << "\n";
+     //   std::cout << "DOT:: " << separatingVelocity << "\n";
 
         if(separatingVelocity < 0){
 
@@ -215,9 +242,9 @@ int main()
             float deltaVelocity = newSepVelocity - separatingVelocity;
 
             float impulse = deltaVelocity / inverseMass;
-            std::cout << "impulse " << impulse << "\n";
+         //   std::cout << "impulse " << impulse << "\n";
             glm::vec3 impulseAppliedToContactNormal = normalVector * impulse;
-            std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
+        //    std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
            Velocity = Velocity + impulseAppliedToContactNormal * inverseMass;
         }
 
@@ -228,7 +255,6 @@ int main()
             }
             z = z + 3;
         }
-
 
 
         //   glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
@@ -244,7 +270,6 @@ int main()
           << contactPoints[i].z << '\n';
        }
           */
-        
         
         glfwSwapBuffers(window);
         
