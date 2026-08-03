@@ -167,8 +167,8 @@ int main()
         glBindVertexArray(VAO);
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         if(!pause){
-        cubePosition = cubePosition + Velocity * static_cast<float>(deltaTime);
-        Velocity = Velocity + GRAVITY * static_cast<float>(deltaTime);
+        cubePosition = cubePosition + Velocity * deltaTime;
+        Velocity = Velocity + GRAVITY * deltaTime;
        
         }
         glm::vec3 angularVelocity = localAngularVelocity;
@@ -220,7 +220,6 @@ int main()
         
         int numOfVertices = std::size(vertices) / 3;
         
-      //  std::cout << std::size(vertices) / 3 << '\n';
         unsigned int z = 0;
         unsigned int contactCount = 0;
         glm::vec3 contactNormal = normalVector;
