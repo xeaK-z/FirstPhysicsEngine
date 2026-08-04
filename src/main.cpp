@@ -135,10 +135,12 @@ int main()
 
     float forceToApplyAt[] = {-0.3f, 0.5f, 0.0f};
     glm::vec3 forceToApply = glm::vec3(2,-2, 0);
+
     glm::vec3 Velocity = glm::vec3(0,0,0); 
+    glm::vec3 acceleration = glm::vec3(0,0,0);
 
     glm::vec3 normalVector = glm::vec3(0,1,0);
-    float restitution = 0.7;
+    float restitution = 0.4;
     float mass = 1.0f;
     float inverseMass = 1.0f/ mass;
     
@@ -158,7 +160,9 @@ int main()
     **/
     ForceAccumulator forceAccumulator;
     forceAccumulator.addForce(forceToApply);
+    
     glm::vec3 forceOfGravity = GRAVITY * mass;
+    forceAccumulator.addForce(forceOfGravity);
     
     while(!glfwWindowShouldClose(window)){
         
@@ -176,10 +180,12 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // render cube 
-        forceAccumulator.addForce(forceOfGravity);
+        
         glm::vec3 accumulatedForce = forceAccumulator.sumForces();
-            
-        glm::vec3 acceleration = accumulatedForce * inverseMass;
+        // could it be acceleration = acceleration + accumulatedForce?
+        //glm::vec3 acceleration = accumulatedForce * inverseMass;
+        acceleration = acceleration + (accumulatedForce * inverseMass);
+       // std::cout << acceleration.x << ", " << acceleration.y << ", " << acceleration.z << "\n";
         glBindVertexArray(VAO);
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         if(!pause){
@@ -201,7 +207,7 @@ int main()
         glm::vec3 new_col3 = glm::cross(angularVelocity, col3);
 
        // std::cout << angularVelocity.x << ", " << angularVelocity.y << ", " << angularVelocity.z << "\n";
-        std::cout << new_col1.x << ", " << new_col1.y << ", " << new_col1.z << "\n";
+       // std::cout << new_col1.x << ", " << new_col1.y << ", " << new_col1.z << "\n";
       //  exit(0);
         glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
         
