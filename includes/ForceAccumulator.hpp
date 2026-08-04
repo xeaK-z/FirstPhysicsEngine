@@ -10,4 +10,6 @@ class ForceAccumulator{
         std::vector<glm::vec3> forces;
         
         ForceAccumulator();
+
+        void addForce(glm::vec3 Force);
 };
