@@ -17,3 +17,9 @@ void ForceAccumulator::addForce(glm::vec3 Force){
     */
     forces.push_back(Force);
 }
+
+void ForceAccumulator::clearForces(){
+    forces.clear();
+}
+
+

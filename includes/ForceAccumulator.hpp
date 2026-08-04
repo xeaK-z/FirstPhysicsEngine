@@ -12,4 +12,5 @@ class ForceAccumulator{
         ForceAccumulator();
 
         void addForce(glm::vec3 Force);
+        void clearForces();
 };
