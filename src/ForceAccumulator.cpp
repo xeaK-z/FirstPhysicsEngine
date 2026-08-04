@@ -22,4 +22,13 @@ void ForceAccumulator::clearForces(){
     forces.clear();
 }
 
+glm::vec3 ForceAccumulator::sumForces(){
+    glm::vec3 totalForce(0.0f);
+    for(const auto& force : forces){
+        totalForce += force;
+    }
+
+    return totalForce;
+}
+
 
