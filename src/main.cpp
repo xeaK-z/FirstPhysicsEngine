@@ -33,6 +33,7 @@ int main()
     glfwMakeContextCurrent(window);
 
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+    
     glEnable(GL_PROGRAM_POINT_SIZE);
     Shader shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs");
 
@@ -131,11 +132,14 @@ int main()
     int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
+    float forceToApplyAt[] = {-0.3f, 0.5f, 0.0f};
+    glm::vec3 forceToApply = glm::vec3(2,-2, 0);
     glm::vec3 Velocity = glm::vec3(0,0,0); 
 
     glm::vec3 normalVector = glm::vec3(0,1,0);
     float restitution = 0.7;
-    float inverseMass = 1.0f/ 40.0f;
+    float mass = 1.0f;
+    float inverseMass = 1.0f/ mass;
     
     double lastFrame = 0;
 
@@ -147,10 +151,14 @@ int main()
     glm::vec3 axisOfRotation = glm::vec3(0,0,1);
     glm::vec3 localAngularVelocity = axisOfRotation ;
 
+    // force accumulator
+    glm::vec3 forceOfGravity = GRAVITY * mass;
+    
+    bool removeForce = false;
+
     while(!glfwWindowShouldClose(window)){
         
         glm::vec3 contactPoints[4];
-
         double currentFrame = glfwGetTime();
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
@@ -164,11 +172,18 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // render cube 
+        glm::vec3 accumulatedForce = forceOfGravity;
+        if(!removeForce){
+            accumulatedForce = forceOfGravity + forceToApply;
+        }
+            
+        glm::vec3 acceleration = accumulatedForce * inverseMass;
         glBindVertexArray(VAO);
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         if(!pause){
+        
         cubePosition = cubePosition + Velocity * deltaTime;
-        Velocity = Velocity + GRAVITY * deltaTime;
+        Velocity = Velocity + acceleration * deltaTime;
        
         }
         glm::vec3 angularVelocity = localAngularVelocity;
@@ -269,7 +284,8 @@ int main()
           << contactPoints[i].z << '\n';
        }
           */
-        
+        removeForce = true;
+        accumulatedForce = glm::vec3();
         glfwSwapBuffers(window);
         
         
