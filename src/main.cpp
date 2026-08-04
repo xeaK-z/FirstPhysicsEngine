@@ -10,11 +10,12 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-
 // ****
 #include <glm/gtx/string_cast.hpp>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+
+#include "ForceAccumulator.hpp"
 #include "shader.hpp"
 
 glm::vec3 GRAVITY = glm::vec3(0, -9.81f, 0);
@@ -151,11 +152,14 @@ int main()
     glm::vec3 axisOfRotation = glm::vec3(0,0,1);
     glm::vec3 localAngularVelocity = axisOfRotation ;
 
-    // force accumulator
+    /**  
+     * Create a force accumulator to keep track of all forces 
+     * Add in the force were applying as of right now
+    **/
+    ForceAccumulator forceAccumulator;
+    forceAccumulator.addForce(forceToApply);
     glm::vec3 forceOfGravity = GRAVITY * mass;
     
-    bool removeForce = false;
-
     while(!glfwWindowShouldClose(window)){
         
         glm::vec3 contactPoints[4];
@@ -172,10 +176,8 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // render cube 
-        glm::vec3 accumulatedForce = forceOfGravity;
-        if(!removeForce){
-            accumulatedForce = forceOfGravity + forceToApply;
-        }
+        forceAccumulator.addForce(forceOfGravity);
+        glm::vec3 accumulatedForce = forceAccumulator.sumForces();
             
         glm::vec3 acceleration = accumulatedForce * inverseMass;
         glBindVertexArray(VAO);
@@ -284,11 +286,8 @@ int main()
           << contactPoints[i].z << '\n';
        }
           */
-        removeForce = true;
-        accumulatedForce = glm::vec3();
-        glfwSwapBuffers(window);
-        
-        
+        forceAccumulator.clearForces();
+        glfwSwapBuffers(window);   
         glfwPollEvents();
      }
 }
