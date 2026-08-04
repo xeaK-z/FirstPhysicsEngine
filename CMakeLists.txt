@@ -22,30 +22,47 @@ enable_testing()
 
 # ------- APP --------------
 
-#add_executable(FirstPhysicsEngine src/main.cpp
- # src/Vector2.hpp)
-
-
-# ------- TESTING -----------------
-
-
-add_executable(${This} src/main.cpp src/shader.cpp tests/Vector2.cpp src/Vector2.cpp
- 
+add_executable(App 
+        src/main.cpp 
+        src/shader.cpp  
+        src/Vector2.cpp 
+        src/ForceAccumulator.cpp
 )
 
-target_include_directories(${This} PRIVATE
+target_include_directories(App PRIVATE
     includes
 )
 
-target_link_libraries(${This} PRIVATE
+target_link_libraries(App PRIVATE
   glfw
   glad::glad
+  glm::glm
+)
+
+# ------- TESTING -----------------
+
+add_executable(Tests
+    tests/Vector2.cpp
+    tests/ForceAccumulator.cpp
+    src/Vector2.cpp
+    src/ForceAccumulator.cpp
+)
+
+target_include_directories(Tests PRIVATE
+    includes
+)
+
+target_link_libraries(Tests PRIVATE
   gtest_main
   glm::glm
 )
 
+include(GoogleTest)
 
-add_test(
-    NAME ${This}
-    COMMAND ${This}
+gtest_discover_tests(Tests)
+
+add_test( 
+  NAME Tests 
+  COMMAND Tests
+
 )
