@@ -6,3 +6,10 @@ TEST(ForceAccumulatorClass, ObjectInitializedCorrectly){
 
     EXPECT_TRUE(forceAccumulator.forces.empty());
 }
+
+TEST(ForceAccumulator, AddForceIntoAccumulatorTest){
+    ForceAccumulator forceAccumulator;
+    glm::vec3 exampleForce = glm::vec3(2,1,2);
+    forceAccumulator.addForce(exampleForce);
+    EXPECT_EQ(forceAccumulator.forces.size(), 1);
+}
