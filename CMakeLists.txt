@@ -30,6 +30,12 @@ add_executable(App
         includes/ForceGenerator.hpp
         src/ForceGenerator.cpp
         src/GravityForce.cpp
+        includes/LinearForce.hpp
+        src/LinearForce.cpp
+        includes/LinearAccumulator.hpp
+        includes/TorqueAccumulator.hpp
+        src/LinearAccumulator.cpp
+        src/TorqueAccumulator.cpp
 )
 
 target_include_directories(App PRIVATE
@@ -50,7 +56,11 @@ add_executable(Tests
     src/GravityForce.cpp
     src/Vector2.cpp
     src/ForceAccumulator.cpp
+    src/LinearAccumulator.cpp
+    src/TorqueAccumulator.cpp
     tests/GravityForceTests.cpp
+    tests/LinearForceTests.cpp
+    tests/LinearAccumulator.cpp
 )
 
 target_include_directories(Tests PRIVATE
