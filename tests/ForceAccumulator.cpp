@@ -7,14 +7,14 @@ TEST(ForceAccumulatorClass, ObjectInitializedCorrectly){
     EXPECT_TRUE(forceAccumulator.forces.empty());
 }
 
-TEST(ForceAccumulator, AddForceIntoAccumulatorTest){
+TEST(ForceAccumulatorClass, AddForceIntoAccumulatorTest){
     ForceAccumulator forceAccumulator;
     glm::vec3 exampleForce = glm::vec3(2,1,2);
     forceAccumulator.addForce(exampleForce);
     EXPECT_EQ(forceAccumulator.forces.size(), 1);
 }
 
-TEST(ForceAccumulator, ClearForcesInAccumulator){
+TEST(ForceAccumulatorClass, ClearForcesInAccumulator){
     ForceAccumulator forceAccumulator;
     glm::vec3 exampleForce = glm::vec3(2,1,2);
     forceAccumulator.addForce(exampleForce);
@@ -22,7 +22,7 @@ TEST(ForceAccumulator, ClearForcesInAccumulator){
     EXPECT_EQ(forceAccumulator.forces.size(), 0);
 }
 
-TEST(ForceAccumulator, SumForcesInAccumulator){
+TEST(ForceAccumulatorClass, SumForcesInAccumulator){
     ForceAccumulator forceAccumulator;
     glm::vec3 exampleForce = glm::vec3(2,1,2);
     glm::vec3 exampleForce2 = glm::vec3(2,2,2);
