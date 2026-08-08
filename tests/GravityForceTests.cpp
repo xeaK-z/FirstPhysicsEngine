@@ -8,7 +8,6 @@ TEST(GravityForceClass, OutputCorrectGravityForceOnObject){
     
     glm::vec3 gravityForceOnObject = gravityForceGenerator.addForce(massOfObject);
 
-    std::cout << "CHECK HERE, " << gravityForceOnObject.x << ", " << gravityForceOnObject.y << ", " << gravityForceOnObject.z << "\n";
     EXPECT_TRUE(glm::all(
     glm::epsilonEqual(
         gravityForceOnObject,
