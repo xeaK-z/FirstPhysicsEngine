@@ -2,8 +2,15 @@
  * Abstract class 
 */
 #include <glm/glm.hpp>
+#include "ForceAccumulator.hpp"
 
 class ForceGenerator{
     public:
-        virtual glm::vec3 addForce(float mass) = 0;
+
+    /*
+     * Passing in pointer for forceaccumulator is a temporary soution.
+     * This is to avoid coding in a rigid body class which is meant
+     * to be passed in. I will code in a rigid body class soon
+    */
+     virtual void addForce(ForceAccumulator* forceAccumulator, float mass) = 0;
 };

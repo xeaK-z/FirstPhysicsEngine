@@ -1,8 +1,9 @@
 #include "GravityForce.hpp"
+#include "ForceAccumulator.hpp"
 
 
-glm::vec3 GravityForce::addForce(float mass){
+void GravityForce::addForce(ForceAccumulator* ForceAccumulator, float mass){
     glm::vec3 forceOfGravity = GRAVITY * mass;
 
-    return forceOfGravity;
+    ForceAccumulator->addForce(forceOfGravity);
 }
