@@ -15,15 +15,13 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include "GravityForce.hpp"
 #include "ForceAccumulator.hpp"
 #include "shader.hpp"
 
-glm::vec3 GRAVITY = glm::vec3(0, -9.81f, 0);
 bool pause = false;
 
 void processInput(GLFWwindow *window);
-
-
 
 int main()
 {
@@ -157,12 +155,13 @@ int main()
     /**  
      * Create a force accumulator to keep track of all forces 
      * Add in the force were applying as of right now
+     * Only add the forces in once
     **/
+    GravityForce gravityForce;
+    gravityForce.mass = mass;
     ForceAccumulator forceAccumulator;
     forceAccumulator.addForce(forceToApply);
-    
-    glm::vec3 forceOfGravity = GRAVITY * mass;
-    forceAccumulator.addForce(forceOfGravity);
+    gravityForce.addForce(&forceAccumulator);
     
     while(!glfwWindowShouldClose(window)){
         

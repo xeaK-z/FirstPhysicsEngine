@@ -5,7 +5,8 @@
 class GravityForce : public ForceGenerator{
 
     glm::vec3 GRAVITY = glm::vec3(0, -9.81f, 0);
-
+    
     public:
-        void addForce(ForceAccumulator* forceAccumulator, float mass) override;
+        float mass;
+        void addForce(ForceAccumulator* forceAccumulator) override;
 };
