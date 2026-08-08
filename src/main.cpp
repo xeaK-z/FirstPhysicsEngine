@@ -21,6 +21,7 @@
 
 /*------------------------------------------------*/
 #include "ForceAccumulator.hpp"
+#include "LinearAccumulator.hpp"
 #include "shader.hpp"
 
 bool pause = false;
@@ -170,10 +171,10 @@ int main()
      * Add in the force were applying as of right now
      * Only add the forces in once
     **/
-    ForceAccumulator forceAccumulator;
-    
-    linearForce.addForce(&forceAccumulator);
-    gravityForce.addForce(&forceAccumulator);
+    LinearAccumulator linearAccumulator;
+
+    linearForce.addForce(&linearAccumulator);
+    gravityForce.addForce(&linearAccumulator);
     
     while(!glfwWindowShouldClose(window)){
         
@@ -192,7 +193,7 @@ int main()
 
         // render cube 
         
-        glm::vec3 accumulatedForce = forceAccumulator.sumForces();
+        glm::vec3 accumulatedForce = linearAccumulator.sumForces();
         // could it be acceleration = acceleration + accumulatedForce?
         //glm::vec3 acceleration = accumulatedForce * inverseMass;
         acceleration = acceleration + (accumulatedForce * inverseMass);
@@ -303,7 +304,7 @@ int main()
           << contactPoints[i].z << '\n';
        }
           */
-        forceAccumulator.clearForces();
+        linearAccumulator.clearForces();
         glfwSwapBuffers(window);   
         glfwPollEvents();
      }
