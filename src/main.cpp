@@ -19,9 +19,12 @@
 #include "LinearForce.hpp"
 #include "GravityForce.hpp"
 
-/*------------------------------------------------*/
+/* Force Accumulators*/
 #include "ForceAccumulator.hpp"
+#include "TorqueAccumulator.hpp"
 #include "LinearAccumulator.hpp"
+
+/*-------------------------------------------*/
 #include "shader.hpp"
 
 bool pause = false;
@@ -172,6 +175,7 @@ int main()
      * Only add the forces in once
     **/
     LinearAccumulator linearAccumulator;
+    TorqueAccumulator torqueAccumulator;
 
     linearForce.addForce(&linearAccumulator);
     gravityForce.addForce(&linearAccumulator);
