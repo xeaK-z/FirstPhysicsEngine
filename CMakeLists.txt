@@ -27,6 +27,9 @@ add_executable(App
         src/shader.cpp  
         src/Vector2.cpp 
         src/ForceAccumulator.cpp
+        includes/ForceGenerator.hpp
+        src/ForceGenerator.cpp
+        src/GravityForce.cpp
 )
 
 target_include_directories(App PRIVATE
@@ -44,8 +47,10 @@ target_link_libraries(App PRIVATE
 add_executable(Tests
     tests/Vector2.cpp
     tests/ForceAccumulator.cpp
+    src/GravityForce.cpp
     src/Vector2.cpp
     src/ForceAccumulator.cpp
+    tests/GravityForceTests.cpp
 )
 
 target_include_directories(Tests PRIVATE
