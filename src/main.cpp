@@ -15,7 +15,11 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+/* Force Generators */
+#include "LinearForce.hpp"
 #include "GravityForce.hpp"
+
+/*------------------------------------------------*/
 #include "ForceAccumulator.hpp"
 #include "shader.hpp"
 
@@ -152,15 +156,23 @@ int main()
     glm::vec3 axisOfRotation = glm::vec3(0,0,1);
     glm::vec3 localAngularVelocity = axisOfRotation ;
 
+    /**
+     * Create force generators
+     * 
+     */
+    
+    GravityForce gravityForce;
+    LinearForce linearForce;
+    gravityForce.mass = mass;
+    linearForce.force = forceToApply;
     /**  
      * Create a force accumulator to keep track of all forces 
      * Add in the force were applying as of right now
      * Only add the forces in once
     **/
-    GravityForce gravityForce;
-    gravityForce.mass = mass;
     ForceAccumulator forceAccumulator;
-    forceAccumulator.addForce(forceToApply);
+    
+    linearForce.addForce(&forceAccumulator);
     gravityForce.addForce(&forceAccumulator);
     
     while(!glfwWindowShouldClose(window)){
