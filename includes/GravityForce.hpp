@@ -1,3 +1,5 @@
+#pragma once
+
 #include "ForceGenerator.hpp"
 #include "ForceAccumulator.hpp"
 #include <glm/glm.hpp>
