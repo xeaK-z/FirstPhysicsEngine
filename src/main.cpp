@@ -139,7 +139,7 @@ int main()
     int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
-    float forceToApplyAt[] = {-0.3f, 0.5f, 0.0f};
+    glm::vec3 forceToApplyAt = {-0.3f, 0.5f, 0.0f};
     glm::vec3 forceToApply = glm::vec3(2,-2, 0);
 
     glm::vec3 Velocity = glm::vec3(0,0,0); 
@@ -177,8 +177,16 @@ int main()
     LinearAccumulator linearAccumulator;
     TorqueAccumulator torqueAccumulator;
 
-    linearForce.addForce(&linearAccumulator);
+    linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
+    //linearForce.addForce(&linearAccumulator);
     gravityForce.addForce(&linearAccumulator);
+    
+    float inertiaTensor = (1.0f/6.0f) * mass * 1; // in terms of body space
+    float inverseTensor = 1/inertiaTensor;
+    //std::cout << inverseTensor;
+    //inital angular velocity and acceleration set to 0
+    glm::vec3 angularVelocity = glm::vec3(0,0,0);
+    glm::vec3 angularAcceleration = glm::vec3(0,0,0);
     
     while(!glfwWindowShouldClose(window)){
         
@@ -210,7 +218,7 @@ int main()
         Velocity = Velocity + acceleration * deltaTime;
        
         }
-        glm::vec3 angularVelocity = localAngularVelocity;
+        glm::vec3 accumulatedTorqueForce = torqueAccumulator.sumForces();
         
         
         glm::vec3 col1 = cubeRotationMatrix[0];
@@ -309,6 +317,7 @@ int main()
        }
           */
         linearAccumulator.clearForces();
+        torqueAccumulator.clearForces();
         glfwSwapBuffers(window);   
         glfwPollEvents();
      }
