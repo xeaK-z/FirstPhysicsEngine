@@ -203,11 +203,9 @@ int main()
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // render cube 
+        // calculate physics
         
         glm::vec3 accumulatedForce = linearAccumulator.sumForces();
-        // could it be acceleration = acceleration + accumulatedForce?
-        //glm::vec3 acceleration = accumulatedForce * inverseMass;
         acceleration = accumulatedForce * inverseMass;
 
         
@@ -237,12 +235,11 @@ int main()
         glm::vec3 new_col2 = glm::cross(angularVelocity, col2);
         glm::vec3 new_col3 = glm::cross(angularVelocity, col3);
 
-       // std::cout << angularVelocity.x << ", " << angularVelocity.y << ", " << angularVelocity.z << "\n";
-       // std::cout << new_col1.x << ", " << new_col1.y << ", " << new_col1.z << "\n";
-      //  exit(0);
         glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
         
         cubeRotationMatrix += derivativeRotationMatrix * deltaTime;
+
+        // render cube
 
         glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
         glm::mat4 translation = glm::mat4(1.0f); 
@@ -268,6 +265,7 @@ int main()
         glBindVertexArray(VAOForFloor);
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(lineModel));
         glDrawArrays(GL_LINES, 0, 2);
+        
         // collision line and cube 
         // n . p = d
         float plane_distance = linePosition.y;
@@ -295,7 +293,6 @@ int main()
             float deltaVelocity = newSepVelocity - separatingVelocity;
 
             float impulse = deltaVelocity / inverseMass;
-         //   std::cout << "impulse " << impulse << "\n";
             glm::vec3 impulseAppliedToContactNormal = normalVector * impulse;
         //    std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
            Velocity = Velocity + impulseAppliedToContactNormal * inverseMass;
