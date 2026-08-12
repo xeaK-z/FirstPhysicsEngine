@@ -208,7 +208,9 @@ int main()
         glm::vec3 accumulatedForce = linearAccumulator.sumForces();
         // could it be acceleration = acceleration + accumulatedForce?
         //glm::vec3 acceleration = accumulatedForce * inverseMass;
-        acceleration = acceleration + (accumulatedForce * inverseMass);
+        acceleration = accumulatedForce * inverseMass;
+
+        
        // std::cout << acceleration.x << ", " << acceleration.y << ", " << acceleration.z << "\n";
         glBindVertexArray(VAO);
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
@@ -218,7 +220,12 @@ int main()
         Velocity = Velocity + acceleration * deltaTime;
        
         }
+        
         glm::vec3 accumulatedTorqueForce = torqueAccumulator.sumForces();
+        
+        angularAcceleration = (inverseTensor *  accumulatedTorqueForce);
+       // std::cout << angularAcceleration.x << ", " << angularAcceleration.y << ", " << angularAcceleration.z << "\n";
+        angularVelocity = angularVelocity + (angularAcceleration * deltaTime);
         
         
         glm::vec3 col1 = cubeRotationMatrix[0];
@@ -317,6 +324,7 @@ int main()
        }
           */
         linearAccumulator.clearForces();
+        gravityForce.addForce(&linearAccumulator);
         torqueAccumulator.clearForces();
         glfwSwapBuffers(window);   
         glfwPollEvents();
