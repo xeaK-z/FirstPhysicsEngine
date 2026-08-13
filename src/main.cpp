@@ -140,7 +140,7 @@ int main()
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
     glm::vec3 forceToApplyAt = {-0.3f, 0.5f, 0.0f};
-    glm::vec3 forceToApply = glm::vec3(2,-2, 0);
+    glm::vec3 forceToApply = glm::vec3(2,-1, 0);
 
     glm::vec3 Velocity = glm::vec3(0,0,0); 
     glm::vec3 acceleration = glm::vec3(0,0,0);
@@ -274,20 +274,43 @@ int main()
         
         unsigned int z = 0;
         unsigned int contactCount = 0;
+
+        // calculate contact basis
         glm::vec3 contactNormal = normalVector;
+        
+
         for(unsigned int i = 0; i < numOfVertices; i++){
             glm::vec4 testworldPos = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
             float test = glm::dot(normalVector, glm::vec3(testworldPos.x, testworldPos.y, testworldPos.z) - plane_distance);
 
+            // if a vertice collides with the floor
              if(test < 0){
-           
-           // Velocity = glm::vec3(0.0f);
-            
-          //   std::cout << Velocity.x << ", " << Velocity.y << ", " << Velocity.z << "\n";
+            // x axis for contact coords (contactNormal)
+            contactNormal = glm::normalize(contactNormal); 
+            glm::vec3 yAxis = glm::vec3(1,0,0);
+            glm::vec3 zAxis = glm::cross(yAxis, contactNormal);
+            zAxis = glm::normalize(zAxis);
+            yAxis = glm::cross(zAxis, contactNormal);
+            glm::mat3 basisMatrix = glm::mat3(contactNormal, yAxis, zAxis);
+            glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
         float separatingVelocity = glm::dot(normalVector, Velocity);
-     //   std::cout << "DOT:: " << separatingVelocity << "\n";
+      //  std::cout << "DOT:: " << separatingVelocity << "\n";
+            glm::vec3 contactVelocity = inverseBasisMatrix * Velocity;
+          //  std::cout << contactVelocity.x << ", " << contactVelocity.y << ", " << contactVelocity.z << "\n";
+        //    std::cout <<  "NORmAL VELOCITY:: " << Velocity.x << ", " << Velocity.y << ", " << contactVelocity.z << "\n";
+            if(contactVelocity.x < 0.0f){
+            float testDeltaVelocity = -contactVelocity.x * (1 + restitution);
 
-        if(separatingVelocity < 0){
+            glm::vec3 impulseContact;
+            impulseContact.x = testDeltaVelocity;
+            impulseContact.y = 0;
+            impulseContact.z = 0;
+            
+            glm::vec3 impulseWorld = basisMatrix * impulseContact;
+            std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
+            Velocity = Velocity + impulseWorld * inverseMass;
+            }
+        /*    if(separatingVelocity < 0){
 
             float newSepVelocity = -separatingVelocity * restitution;
             float deltaVelocity = newSepVelocity - separatingVelocity;
@@ -296,7 +319,7 @@ int main()
             glm::vec3 impulseAppliedToContactNormal = normalVector * impulse;
         //    std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
            Velocity = Velocity + impulseAppliedToContactNormal * inverseMass;
-        }
+        }*/
 
 
 
