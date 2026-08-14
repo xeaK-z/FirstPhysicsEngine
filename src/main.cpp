@@ -177,8 +177,8 @@ int main()
     LinearAccumulator linearAccumulator;
     TorqueAccumulator torqueAccumulator;
 
-    linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
-    //linearForce.addForce(&linearAccumulator);
+   // linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
+    linearForce.addForce(&linearAccumulator);
     gravityForce.addForce(&linearAccumulator);
     
     float inertiaTensor = (1.0f/6.0f) * mass * 1; // in terms of body space
@@ -225,7 +225,6 @@ int main()
        // std::cout << angularAcceleration.x << ", " << angularAcceleration.y << ", " << angularAcceleration.z << "\n";
         angularVelocity = angularVelocity + (angularAcceleration * deltaTime);
         
-        
         glm::vec3 col1 = cubeRotationMatrix[0];
         glm::vec3 col2 = cubeRotationMatrix[1];
         glm::vec3 col3 = cubeRotationMatrix[2];
@@ -238,6 +237,18 @@ int main()
         glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
         
         cubeRotationMatrix += derivativeRotationMatrix * deltaTime;
+
+        /*
+            Normalize the new vectors as because the angular Velocity gets bigger, 
+            the resulting cross product vector get larger thus losing its
+            orthonormal properties which can break the cube.
+
+            A good solution is to switch to quarternions to represent orientation 
+            instead.
+        */
+        cubeRotationMatrix[0] = glm::normalize(cubeRotationMatrix[0]);
+        cubeRotationMatrix[1] = glm::normalize(cubeRotationMatrix[1]);
+        cubeRotationMatrix[2] = glm::normalize(cubeRotationMatrix[2]);
 
         // render cube
 
@@ -278,7 +289,6 @@ int main()
         // calculate contact basis
         glm::vec3 contactNormal = normalVector;
         
-
         for(unsigned int i = 0; i < numOfVertices; i++){
             glm::vec4 worldPosOfVertex = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
             float distanceOfVertexAndPlane = glm::dot(normalVector, glm::vec3(worldPosOfVertex.x, worldPosOfVertex.y, worldPosOfVertex.z) - plane_distance);
@@ -298,7 +308,13 @@ int main()
             
             // linear transformation matrix to convert world --> contact coords
             glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
-         
+            
+            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (model * glm::vec4(0,0,0,0));
+           // std::cout <<  "NORmAL VELOCITY:: " << relativeContactPositionToObjectOrigin.x << ", " << relativeContactPositionToObjectOrigin.y << ", " << relativeContactPositionToObjectOrigin.z << "\n";
+            glm::vec3 torquePerUnitImpulse = glm::cross(relativeContactPositionToObjectOrigin, contactNormal);
+            glm::vec3 angularVelocityPerUnitImpulse = inverseTensor * torquePerUnitImpulse;
+
+
             float deltaVelocity = inverseMass;
       
             glm::vec3 contactVelocity = inverseBasisMatrix * Velocity;
@@ -312,9 +328,14 @@ int main()
             impulseContact.z = 0;
             
             glm::vec3 impulseWorld = basisMatrix * impulseContact;
-           // std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
+            glm::vec3 impulsiveTorque = glm::cross(impulseWorld, relativeContactPositionToObjectOrigin);
+            glm::vec3 angularVelocityChange = inverseTensor * impulsiveTorque;
+            // std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
             Velocity = Velocity + impulseWorld * inverseMass;
-            }
+            angularVelocity = angularVelocity + angularVelocityChange;
+        
+        }
+
         /*    if(separatingVelocity < 0){
 
             float newSepVelocity = -separatingVelocity * restitution;
