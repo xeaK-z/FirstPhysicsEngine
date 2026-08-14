@@ -293,21 +293,20 @@ int main()
             yAxis = glm::cross(zAxis, contactNormal);
             glm::mat3 basisMatrix = glm::mat3(contactNormal, yAxis, zAxis);
             glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
-        float separatingVelocity = glm::dot(normalVector, Velocity);
-      //  std::cout << "DOT:: " << separatingVelocity << "\n";
+           float deltaVelocity = inverseMass;
+      
             glm::vec3 contactVelocity = inverseBasisMatrix * Velocity;
-          //  std::cout << contactVelocity.x << ", " << contactVelocity.y << ", " << contactVelocity.z << "\n";
-        //    std::cout <<  "NORmAL VELOCITY:: " << Velocity.x << ", " << Velocity.y << ", " << contactVelocity.z << "\n";
+       
             if(contactVelocity.x < 0.0f){
             float testDeltaVelocity = -contactVelocity.x * (1 + restitution);
 
             glm::vec3 impulseContact;
-            impulseContact.x = testDeltaVelocity;
+            impulseContact.x = testDeltaVelocity/deltaVelocity;
             impulseContact.y = 0;
             impulseContact.z = 0;
             
             glm::vec3 impulseWorld = basisMatrix * impulseContact;
-            std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
+           // std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
             Velocity = Velocity + impulseWorld * inverseMass;
             }
         /*    if(separatingVelocity < 0){
