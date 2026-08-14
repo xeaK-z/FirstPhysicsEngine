@@ -280,28 +280,34 @@ int main()
         
 
         for(unsigned int i = 0; i < numOfVertices; i++){
-            glm::vec4 testworldPos = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
-            float test = glm::dot(normalVector, glm::vec3(testworldPos.x, testworldPos.y, testworldPos.z) - plane_distance);
+            glm::vec4 worldPosOfVertex = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
+            float distanceOfVertexAndPlane = glm::dot(normalVector, glm::vec3(worldPosOfVertex.x, worldPosOfVertex.y, worldPosOfVertex.z) - plane_distance);
 
-            // if a vertice collides with the floor
-             if(test < 0){
-            // x axis for contact coords (contactNormal)
+            // if a vertex collides with the floor
+             if(distanceOfVertexAndPlane < 0){
+            /*
+                Create a basis matrix in which it stores the axes of the contact coordinate system
+                X axis is direction of the contact normal (contactNormal).
+            */
             contactNormal = glm::normalize(contactNormal); 
             glm::vec3 yAxis = glm::vec3(1,0,0);
             glm::vec3 zAxis = glm::cross(yAxis, contactNormal);
             zAxis = glm::normalize(zAxis);
             yAxis = glm::cross(zAxis, contactNormal);
             glm::mat3 basisMatrix = glm::mat3(contactNormal, yAxis, zAxis);
+            
+            // linear transformation matrix to convert world --> contact coords
             glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
-           float deltaVelocity = inverseMass;
+         
+            float deltaVelocity = inverseMass;
       
             glm::vec3 contactVelocity = inverseBasisMatrix * Velocity;
        
             if(contactVelocity.x < 0.0f){
-            float testDeltaVelocity = -contactVelocity.x * (1 + restitution);
+            float desiredDeltaVelocity = -contactVelocity.x * (1 + restitution);
 
             glm::vec3 impulseContact;
-            impulseContact.x = testDeltaVelocity/deltaVelocity;
+            impulseContact.x = desiredDeltaVelocity/deltaVelocity;
             impulseContact.y = 0;
             impulseContact.z = 0;
             
@@ -322,7 +328,7 @@ int main()
 
 
 
-            contactPoints[contactCount] = testworldPos;
+            contactPoints[contactCount] = worldPosOfVertex;
             contactCount++;
             }
             z = z + 3;
