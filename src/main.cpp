@@ -336,12 +336,12 @@ int main()
             impulseContact.z = 0;
             
             glm::vec3 impulseWorld = basisMatrix * impulseContact;
-            glm::vec3 impulsiveTorque = glm::cross(impulseWorld, relativeContactPositionToObjectOrigin);
+            glm::vec3 impulsiveTorque = glm::cross(relativeContactPositionToObjectOrigin, impulseWorld);
             glm::vec3 angularVelocityChange = inverseTensor * impulsiveTorque;
-            // std::cout <<  "NORmAL VELOCITY:: " << impulseWorld.x << ", " << impulseWorld.y << ", " << impulseWorld.z << "\n";
+           // std::cout <<  "ANGULAR VELOCITY:: " << angularVelocityChange.x << ", " << angularVelocityChange.y << ", " << angularVelocityChange.z << "\n";
             Velocity = Velocity + impulseWorld * inverseMass;
             angularVelocity = angularVelocity + angularVelocityChange;
-        
+           
         }
 
         /*    if(separatingVelocity < 0){
@@ -377,12 +377,15 @@ int main()
           << contactPoints[i].z << '\n';
        }
           */
+          
+         
         linearAccumulator.clearForces();
         gravityForce.addForce(&linearAccumulator);
         torqueAccumulator.clearForces();
         glfwSwapBuffers(window);   
         glfwPollEvents();
      }
+      
 }
 
 void processInput(GLFWwindow *window){
