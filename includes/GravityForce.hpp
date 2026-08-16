@@ -10,5 +10,5 @@ class GravityForce : public ForceGenerator{
     
     public:
         float mass;
-        void addForce(ForceAccumulator* forceAccumulator) override;
+        void addForce(RigidBody* rigidBody) override;
 };

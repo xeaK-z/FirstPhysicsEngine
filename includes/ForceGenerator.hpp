@@ -4,7 +4,7 @@
  * Abstract class 
 */
 #include <glm/glm.hpp>
-#include "ForceAccumulator.hpp"
+#include "RigidBody.hpp"
 
 class ForceGenerator{
     public:
@@ -14,5 +14,5 @@ class ForceGenerator{
      * This is to avoid coding in a rigid body class which is meant
      * to be passed in. I will code in a rigid body class soon
     */
-     virtual void addForce(ForceAccumulator* forceAccumulator) = 0;
+     virtual void addForce(RigidBody* rigidBody) = 0;
 };
