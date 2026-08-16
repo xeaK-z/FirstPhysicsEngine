@@ -15,6 +15,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include "RigidBody.hpp"
+
 /* Force Generators */
 #include "LinearForce.hpp"
 #include "GravityForce.hpp"
@@ -142,13 +144,10 @@ int main()
     glm::vec3 forceToApplyAt = {-0.3f, 0.5f, 0.0f};
     glm::vec3 forceToApply = glm::vec3(2,-1, 0);
 
-    glm::vec3 Velocity = glm::vec3(0,0,0); 
-    glm::vec3 acceleration = glm::vec3(0,0,0);
-
+    RigidBody rigidBody;
+    
     glm::vec3 normalVector = glm::vec3(0,1,0);
     float restitution = 0.6f;
-    float mass = 1.0f;
-    float inverseMass = 1.0f/ mass;
     
     double lastFrame = 0;
 
@@ -167,21 +166,18 @@ int main()
     
     GravityForce gravityForce;
     LinearForce linearForce;
-    gravityForce.mass = mass;
+    gravityForce.mass = rigidBody.mass;
     linearForce.force = forceToApply;
     /**  
      * Create a force accumulator to keep track of all forces 
      * Add in the force were applying as of right now
      * Only add the forces in once
     **/
-    LinearAccumulator linearAccumulator;
-    TorqueAccumulator torqueAccumulator;
 
-    linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
- //   linearForce.addForce(&linearAccumulator);
-    gravityForce.addForce(&linearAccumulator);
+    linearForce.addForceAtPoint(&rigidBody, forceToApplyAt);
+    gravityForce.addForce(&rigidBody);
     
-    float inertiaTensor = (1.0f/6.0f) * mass * 1; // in terms of body space
+    float inertiaTensor = (1.0f/6.0f) * rigidBody.mass * 1; // in terms of body space
     float inverseTensor = 1/inertiaTensor;
     //std::cout << inverseTensor;
     //inital angular velocity and acceleration set to 0
@@ -205,21 +201,20 @@ int main()
 
         // calculate physics
         
-        glm::vec3 accumulatedForce = linearAccumulator.sumForces();
-        acceleration = accumulatedForce * inverseMass;
+        glm::vec3 accumulatedForce = rigidBody.linearAccumulator.sumForces();
+        rigidBody.acceleration = accumulatedForce * rigidBody.inverseMass;
 
         
-       // std::cout << acceleration.x << ", " << acceleration.y << ", " << acceleration.z << "\n";
         glBindVertexArray(VAO);
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         if(!pause){
         
-        cubePosition = cubePosition + Velocity * deltaTime;
-        Velocity = Velocity + acceleration * deltaTime;
+        cubePosition = cubePosition + rigidBody.velocity * deltaTime;
+        rigidBody.velocity = rigidBody.velocity + rigidBody.acceleration * deltaTime;
        
         }
         
-        glm::vec3 accumulatedTorqueForce = torqueAccumulator.sumForces();
+        glm::vec3 accumulatedTorqueForce = rigidBody.torqueAccumulator.sumForces();
         
         angularAcceleration = (inverseTensor *  accumulatedTorqueForce);
        // std::cout << angularAcceleration.x << ", " << angularAcceleration.y << ", " << angularAcceleration.z << "\n";
@@ -320,11 +315,11 @@ int main()
         //     std::cout <<  "velocity per unit:: " << velocityPerUnitImpulse.x << ", " << velocityPerUnitImpulse.y << ", " << velocityPerUnitImpulse.z << "\n";
            // float deltaVelocity = glm::dot(linearVelocityFromAngularVelocity, contactNormal);
 
-            deltaVelocity += inverseMass;
+            deltaVelocity += rigidBody.inverseMass;
             
             glm::vec3 testVelocity = glm::cross(angularVelocity, relativeContactPositionToObjectOrigin);
-            testVelocity += Velocity;
-             std::cout <<  "NORmAL VELOCITY:: " << testVelocity.x << ", " << testVelocity.y << ", " << testVelocity.z << "\n";
+            testVelocity += rigidBody.velocity;
+       //      std::cout <<  "NORmAL VELOCITY:: " << testVelocity.x << ", " << testVelocity.y << ", " << testVelocity.z << "\n";
             glm::vec3 contactVelocity = inverseBasisMatrix * testVelocity;
        
             if(contactVelocity.x < 0.0f){
@@ -341,7 +336,7 @@ int main()
             glm::vec3 impulsiveTorque = glm::cross(relativeContactPositionToObjectOrigin, impulseWorld);
             glm::vec3 angularVelocityChange = inverseTensor * impulsiveTorque;
            // std::cout <<  "ANGULAR VELOCITY:: " << angularVelocityChange.x << ", " << angularVelocityChange.y << ", " << angularVelocityChange.z << "\n";
-            Velocity = Velocity + impulseWorld * inverseMass;
+            rigidBody.velocity = rigidBody.velocity + impulseWorld * rigidBody.inverseMass;
             angularVelocity = angularVelocity + angularVelocityChange;
            
         }
@@ -381,9 +376,9 @@ int main()
           */
           
          
-        linearAccumulator.clearForces();
-        gravityForce.addForce(&linearAccumulator);
-        torqueAccumulator.clearForces();
+        rigidBody.linearAccumulator.clearForces();
+        gravityForce.addForce(&rigidBody);
+        rigidBody.torqueAccumulator.clearForces();
         glfwSwapBuffers(window);   
         glfwPollEvents();
      }
