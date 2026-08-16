@@ -36,6 +36,7 @@ add_executable(App
         includes/TorqueAccumulator.hpp
         src/LinearAccumulator.cpp
         src/TorqueAccumulator.cpp
+        includes/RigidBody.hpp
 )
 
 target_include_directories(App PRIVATE
@@ -55,6 +56,7 @@ add_executable(Tests
     tests/ForceAccumulator.cpp
     src/GravityForce.cpp
     src/Vector2.cpp
+    src/LinearForce.cpp
     src/ForceAccumulator.cpp
     src/LinearAccumulator.cpp
     src/TorqueAccumulator.cpp
