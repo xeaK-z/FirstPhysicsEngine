@@ -309,7 +309,7 @@ int main()
             // linear transformation matrix to convert world --> contact coords
             glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
             
-            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (model * glm::vec4(0,0,0,0));
+            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (model * glm::vec4(0,0,0,1));
            // std::cout <<  "NORmAL VELOCITY:: " << relativeContactPositionToObjectOrigin.x << ", " << relativeContactPositionToObjectOrigin.y << ", " << relativeContactPositionToObjectOrigin.z << "\n";
             glm::vec3 torquePerUnitImpulse = glm::cross(relativeContactPositionToObjectOrigin, contactNormal);
             glm::vec3 angularVelocityPerUnitImpulse = inverseTensor * torquePerUnitImpulse;
