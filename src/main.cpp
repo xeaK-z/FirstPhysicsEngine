@@ -146,7 +146,7 @@ int main()
     glm::vec3 acceleration = glm::vec3(0,0,0);
 
     glm::vec3 normalVector = glm::vec3(0,1,0);
-    float restitution = 0.4;
+    float restitution = 0.6f;
     float mass = 1.0f;
     float inverseMass = 1.0f/ mass;
     
@@ -177,8 +177,8 @@ int main()
     LinearAccumulator linearAccumulator;
     TorqueAccumulator torqueAccumulator;
 
-   // linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
-    linearForce.addForce(&linearAccumulator);
+    linearForce.addForceAtPoint(&linearAccumulator, &torqueAccumulator, forceToApplyAt);
+ //   linearForce.addForce(&linearAccumulator);
     gravityForce.addForce(&linearAccumulator);
     
     float inertiaTensor = (1.0f/6.0f) * mass * 1; // in terms of body space
@@ -328,12 +328,14 @@ int main()
             glm::vec3 contactVelocity = inverseBasisMatrix * testVelocity;
        
             if(contactVelocity.x < 0.0f){
+            
             float desiredDeltaVelocity = -contactVelocity.x * (1 + restitution);
 
             glm::vec3 impulseContact;
             impulseContact.x = desiredDeltaVelocity/deltaVelocity;
             impulseContact.y = 0;
             impulseContact.z = 0;
+
             
             glm::vec3 impulseWorld = basisMatrix * impulseContact;
             glm::vec3 impulsiveTorque = glm::cross(relativeContactPositionToObjectOrigin, impulseWorld);
