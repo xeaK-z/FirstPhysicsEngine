@@ -313,11 +313,19 @@ int main()
            // std::cout <<  "NORmAL VELOCITY:: " << relativeContactPositionToObjectOrigin.x << ", " << relativeContactPositionToObjectOrigin.y << ", " << relativeContactPositionToObjectOrigin.z << "\n";
             glm::vec3 torquePerUnitImpulse = glm::cross(relativeContactPositionToObjectOrigin, contactNormal);
             glm::vec3 angularVelocityPerUnitImpulse = inverseTensor * torquePerUnitImpulse;
+            glm::vec3 linearVelocityFromAngularVelocity = glm::cross(angularVelocityPerUnitImpulse, relativeContactPositionToObjectOrigin);
+            glm::vec3 velocityPerUnitImpulse = inverseBasisMatrix * linearVelocityFromAngularVelocity;
+            float deltaVelocity = velocityPerUnitImpulse.x;
+         
+        //     std::cout <<  "velocity per unit:: " << velocityPerUnitImpulse.x << ", " << velocityPerUnitImpulse.y << ", " << velocityPerUnitImpulse.z << "\n";
+           // float deltaVelocity = glm::dot(linearVelocityFromAngularVelocity, contactNormal);
 
-
-            float deltaVelocity = inverseMass;
-      
-            glm::vec3 contactVelocity = inverseBasisMatrix * Velocity;
+            deltaVelocity += inverseMass;
+            
+            glm::vec3 testVelocity = glm::cross(angularVelocity, relativeContactPositionToObjectOrigin);
+            testVelocity += Velocity;
+             std::cout <<  "NORmAL VELOCITY:: " << testVelocity.x << ", " << testVelocity.y << ", " << testVelocity.z << "\n";
+            glm::vec3 contactVelocity = inverseBasisMatrix * testVelocity;
        
             if(contactVelocity.x < 0.0f){
             float desiredDeltaVelocity = -contactVelocity.x * (1 + restitution);
