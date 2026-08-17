@@ -22,7 +22,7 @@ class WorldObjectRenderer{
         WorldObjectRenderer();
 
         void initRenderData();
-        void draw(glm::mat3 cubeRotationMatrix, glm::mat4 testmodel, glm::vec3 cubePosition, glm::mat4 &model);
+        void draw(glm::mat4 transformMatrix);
 
     private:
         

@@ -41,27 +41,15 @@ void WorldObjectRenderer::initRenderData(){
 }
 
 
-void WorldObjectRenderer::draw(glm::mat3 cubeRotationMatrix, glm::mat4 testmodel, glm::vec3 cubePosition, glm::mat4 &model){
+void WorldObjectRenderer::draw(glm::mat4 transformMatrix){
     shaderProgram.use();
     glBindVertexArray(VAO);
     
     int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
     glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
     
-    
-    glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
-    glm::mat4 translation = glm::mat4(1.0f); 
-    /*
-        testmodel already placed the coordinates from object to world.
-        This translation right now is currently working in the world coordinates.
-        And it is for rendering the object after the physics has occurred.
-    */
-    translation = glm::translate(testmodel, cubePosition);
-    
-    glm::mat4 newModel = translation * rotation;
-    
     int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
-    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(newModel));   
-    model = newModel;
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(transformMatrix));   
+    
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
