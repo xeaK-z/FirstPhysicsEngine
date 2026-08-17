@@ -1,13 +1,29 @@
 #include <vector>
 #include "shader.hpp"
 
+// Math libraries
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
 class WorldObject{
     public:
+        /* Represents position in the world. This is the default position to spawn
+           an object in.
+        */
+        glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
+
         float vertices[12] = {
         -0.5f, 0.5f, 0.0f, // top left corner
         -0.5f, -0.5f, 0.0f, // bottom left corner
         0.5f, 0.5f, 0.0f, // top right corner
         0.5f, -0.5f, 0.0f // bottom right corner
           };
-          
+      
+          /* Convert from object coordinate space to world coordinate space*/
+        glm::mat4 transformMatrix  = glm::mat4(1.0f);
+        
+        void calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition);
+        WorldObject();
+
+        
 };
