@@ -1,4 +1,5 @@
 #include <vector>
+#include "shader.hpp"
 
 class WorldObject{
     public:
@@ -8,7 +9,5 @@ class WorldObject{
         0.5f, 0.5f, 0.0f, // top right corner
         0.5f, -0.5f, 0.0f // bottom right corner
           };
-        
-      //  WorldObject(float vertices[], int size);
-
+          
 };
