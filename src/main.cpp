@@ -12,6 +12,7 @@
 
 //
 #include "WorldObject.hpp"
+#include "WorldObjectRenderer.hpp"
 
 // ****
 #include <glm/gtx/string_cast.hpp>
@@ -47,25 +48,30 @@ int main()
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
     
     glEnable(GL_PROGRAM_POINT_SIZE);
-    Shader shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs");
+    //Shader shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs");
 
     float verticesForLine[] = {
         -5.0f, 0.0f, 0.0f,
         5.0f, 0.0f, 0.0f
     };
 
-    WorldObject cube;           
+    WorldObject cube;   
+    WorldObjectRenderer worldRenderer;        
     glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
     glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
+    
+    worldRenderer.initRenderData();
+    /*
     unsigned int indices[] = {
         0, 1, 2,
         3, 1, 2
     };
-
+    
     unsigned int VAO, VBO, EBO;  
     glGenVertexArrays(1, &VAO);
-  
+    
     // Cube
+    
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);
     glBindVertexArray(VAO);
@@ -81,6 +87,7 @@ int main()
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
+    */
 
     // Centre Point
     float centrePoint[] = {0.0f, 0.0f, 0.0f};
@@ -111,8 +118,9 @@ int main()
     glBindVertexArray(0);
    
     // Matrix Transformations
-    glm::mat4 model = glm::mat4(1.0f); 
-    model = glm::translate(model, cubePosition);
+    // transform from object space to world space
+    glm::mat4 testmodel = glm::mat4(1.0f); 
+    testmodel = glm::translate(testmodel, cubePosition);
     
     glm::mat4 view = glm::lookAt(
     glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
@@ -127,15 +135,15 @@ int main()
     100.0f
     );
 
-    shaderProgram.use();
+    worldRenderer.shaderProgram.use();
 
-    int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
-    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    int modelLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "model");
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(testmodel));
 
-    int viewLoc = glGetUniformLocation(shaderProgram.ID, "view");
+    int viewLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "view");
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
 
-    int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
+    int projectionLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
     glm::vec3 forceToApplyAt = {-0.3f, 0.5f, 0.0f};
@@ -148,7 +156,7 @@ int main()
     
     double lastFrame = 0;
 
-    int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
+    int colorLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "color");
 
     glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
     
@@ -202,8 +210,7 @@ int main()
         rigidBody.acceleration = accumulatedForce * rigidBody.inverseMass;
 
         
-        glBindVertexArray(VAO);
-        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
+        
         if(!pause){
         
         cubePosition = cubePosition + rigidBody.velocity * deltaTime;
@@ -243,19 +250,28 @@ int main()
         cubeRotationMatrix[2] = glm::normalize(cubeRotationMatrix[2]);
 
         // render cube
-
+        glm::mat4 model;
+      //  std::cout << "before: " << glm::to_string(model) << "\n";
+        worldRenderer.draw(cubeRotationMatrix, testmodel, cubePosition, model);
+      //  std::cout << "after: " << glm::to_string(model) << "\n";
+      //  exit(0);
+        /*
+         worldRenderer.shaderProgram.use();
+        glBindVertexArray(worldRenderer.VAO);
+        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
         glm::mat4 translation = glm::mat4(1.0f); 
         translation = glm::translate(model, cubePosition);
-        
+        // outputmodel = model
         glm::mat4 model = translation * rotation;
 
 
-        shaderProgram.use();
+       
 
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));   
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-       
+       */
+        
         // render centrePoint of cube
         glBindVertexArray(originPointVAO);
         glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
