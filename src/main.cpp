@@ -10,6 +10,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+//
+#include "WorldObject.hpp"
+
 // ****
 #include <glm/gtx/string_cast.hpp>
 #include <glad/glad.h>
@@ -51,13 +54,7 @@ int main()
         5.0f, 0.0f, 0.0f
     };
 
-    float vertices[] = {
-        -0.5f, 0.5f, 0.0f, // top left corner
-        -0.5f, -0.5f, 0.0f, // bottom left corner
-        0.5f, 0.5f, 0.0f, // top right corner
-        0.5f, -0.5f, 0.0f // bottom right corner
-    };
-
+    WorldObject cube;           
     glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
     glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
     unsigned int indices[] = {
@@ -75,7 +72,7 @@ int main()
     
     // Vertex data
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cube.vertices), cube.vertices, GL_STATIC_DRAW);
 
     // Index data
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
@@ -276,7 +273,7 @@ int main()
         // n . p = d
         float plane_distance = linePosition.y;
         
-        int numOfVertices = std::size(vertices) / 3;
+        int numOfVertices = std::size(cube.vertices) / 3;
         
         unsigned int z = 0;
         unsigned int contactCount = 0;
@@ -285,7 +282,7 @@ int main()
         glm::vec3 contactNormal = normalVector;
         
         for(unsigned int i = 0; i < numOfVertices; i++){
-            glm::vec4 worldPosOfVertex = model * glm::vec4(vertices[z], vertices[z+1], vertices[z+2], 1.0f);
+            glm::vec4 worldPosOfVertex = model * glm::vec4(cube.vertices[z], cube.vertices[z+1], cube.vertices[z+2], 1.0f);
             float distanceOfVertexAndPlane = glm::dot(normalVector, glm::vec3(worldPosOfVertex.x, worldPosOfVertex.y, worldPosOfVertex.z) - plane_distance);
 
             // if a vertex collides with the floor
