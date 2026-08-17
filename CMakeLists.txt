@@ -37,6 +37,8 @@ add_executable(App
         src/LinearAccumulator.cpp
         src/TorqueAccumulator.cpp
         includes/RigidBody.hpp
+        includes/WorldObject.hpp
+        src/WorldObject.cpp
 )
 
 target_include_directories(App PRIVATE
