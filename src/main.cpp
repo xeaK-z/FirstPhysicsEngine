@@ -61,33 +61,6 @@ int main()
     glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
     
     worldRenderer.initRenderData();
-    /*
-    unsigned int indices[] = {
-        0, 1, 2,
-        3, 1, 2
-    };
-    
-    unsigned int VAO, VBO, EBO;  
-    glGenVertexArrays(1, &VAO);
-    
-    // Cube
-    
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
-    glBindVertexArray(VAO);
-    
-    // Vertex data
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cube.vertices), cube.vertices, GL_STATIC_DRAW);
-
-    // Index data
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    */
 
     // Centre Point
     float centrePoint[] = {0.0f, 0.0f, 0.0f};
@@ -119,8 +92,6 @@ int main()
    
     // Matrix Transformations
     // transform from object space to world space
-    glm::mat4 testmodel = glm::mat4(1.0f); 
-    testmodel = glm::translate(testmodel, cubePosition);
     
     glm::mat4 view = glm::lookAt(
     glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
@@ -138,7 +109,6 @@ int main()
     worldRenderer.shaderProgram.use();
 
     int modelLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "model");
-    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(testmodel));
 
     int viewLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "view");
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
@@ -250,27 +220,8 @@ int main()
         cubeRotationMatrix[2] = glm::normalize(cubeRotationMatrix[2]);
 
         // render cube
-        glm::mat4 model;
-      //  std::cout << "before: " << glm::to_string(model) << "\n";
-        worldRenderer.draw(cubeRotationMatrix, testmodel, cubePosition, model);
-      //  std::cout << "after: " << glm::to_string(model) << "\n";
-      //  exit(0);
-        /*
-         worldRenderer.shaderProgram.use();
-        glBindVertexArray(worldRenderer.VAO);
-        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
-        glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
-        glm::mat4 translation = glm::mat4(1.0f); 
-        translation = glm::translate(model, cubePosition);
-        // outputmodel = model
-        glm::mat4 model = translation * rotation;
-
-
-       
-
-        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));   
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-       */
+        cube.calculateTransformMatrix(cubeRotationMatrix, cubePosition);
+        worldRenderer.draw(cube.transformMatrix);
         
         // render centrePoint of cube
         glBindVertexArray(originPointVAO);
@@ -298,7 +249,7 @@ int main()
         glm::vec3 contactNormal = normalVector;
         
         for(unsigned int i = 0; i < numOfVertices; i++){
-            glm::vec4 worldPosOfVertex = model * glm::vec4(cube.vertices[z], cube.vertices[z+1], cube.vertices[z+2], 1.0f);
+            glm::vec4 worldPosOfVertex = cube.transformMatrix * glm::vec4(cube.vertices[z], cube.vertices[z+1], cube.vertices[z+2], 1.0f);
             float distanceOfVertexAndPlane = glm::dot(normalVector, glm::vec3(worldPosOfVertex.x, worldPosOfVertex.y, worldPosOfVertex.z) - plane_distance);
 
             // if a vertex collides with the floor
@@ -317,7 +268,7 @@ int main()
             // linear transformation matrix to convert world --> contact coords
             glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
             
-            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (model * glm::vec4(0,0,0,1));
+            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (cube.transformMatrix * glm::vec4(0,0,0,1));
            // std::cout <<  "NORmAL VELOCITY:: " << relativeContactPositionToObjectOrigin.x << ", " << relativeContactPositionToObjectOrigin.y << ", " << relativeContactPositionToObjectOrigin.z << "\n";
             glm::vec3 torquePerUnitImpulse = glm::cross(relativeContactPositionToObjectOrigin, contactNormal);
             glm::vec3 angularVelocityPerUnitImpulse = inverseTensor * torquePerUnitImpulse;
