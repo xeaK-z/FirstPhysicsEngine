@@ -36,8 +36,10 @@ add_executable(App
         includes/TorqueAccumulator.hpp
         src/LinearAccumulator.cpp
         src/TorqueAccumulator.cpp
+        src/WorldObjectRenderer.cpp
         includes/RigidBody.hpp
         includes/WorldObject.hpp
+        includes/WorldObjectRenderer.hpp
         src/WorldObject.cpp
 )
 
