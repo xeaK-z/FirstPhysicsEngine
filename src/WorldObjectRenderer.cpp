@@ -37,7 +37,19 @@ void WorldObjectRenderer::initRenderData(){
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
+
+    float centrePoint[] = {0.0f, 0.0f, 0.0f};
+    unsigned int originPointVBO;
+    glGenVertexArrays(1, &COMVAO);
+    glGenBuffers(1, &originPointVBO);
     
+    glBindVertexArray(COMVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, originPointVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(centrePoint), centrePoint, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3*sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
 }
 
 
@@ -52,4 +64,12 @@ void WorldObjectRenderer::draw(glm::mat4 transformMatrix){
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(transformMatrix));   
     
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+
+void WorldObjectRenderer::drawCOM(){
+    glBindVertexArray(COMVAO);
+    int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
+    glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
+    glDrawArrays(GL_POINTS, 0, 1);
+
 }

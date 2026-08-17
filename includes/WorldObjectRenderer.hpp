@@ -19,10 +19,12 @@ class WorldObjectRenderer{
         3, 1, 2
         };
         unsigned int VAO;
+        unsigned int COMVAO; // centre of mass
         WorldObjectRenderer();
 
         void initRenderData();
         void draw(glm::mat4 transformMatrix);
+        void drawCOM();
 
     private:
         
