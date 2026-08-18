@@ -41,6 +41,7 @@ add_executable(App
         includes/WorldObject.hpp
         includes/WorldObjectRenderer.hpp
         src/WorldObject.cpp
+        includes/RenderType.hpp
 )
 
 target_include_directories(App PRIVATE
