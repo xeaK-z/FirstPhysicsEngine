@@ -37,6 +37,7 @@ bool pause = false;
 
 void processInput(GLFWwindow *window);
 
+
 int main()
 {
     glfwInit();
@@ -55,27 +56,13 @@ int main()
         5.0f, 0.0f, 0.0f
     };
 
-    WorldObject cube;   
-    WorldObjectRenderer worldRenderer;        
+    WorldObject cube(RenderType::CUBE);   
+    WorldObject line(RenderType::LINE);
+    WorldObjectRenderer worldRenderer;      
     glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
     glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
     
     worldRenderer.initRenderData();
-
-    // Floor 
-    unsigned int VAOForFloor, VBOForFloor;
-    glGenVertexArrays(1, &VAOForFloor);
-    glGenBuffers(1, &VBOForFloor);
-
-    glBindVertexArray(VAOForFloor);
-    glBindBuffer(GL_ARRAY_BUFFER, VBOForFloor);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(verticesForLine), verticesForLine, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindVertexArray(0);
-   
     // Matrix Transformations
     // transform from object space to world space
     
@@ -207,18 +194,21 @@ int main()
 
         // render cube
         cube.calculateTransformMatrix(cubeRotationMatrix, cubePosition);
-        worldRenderer.draw(cube.transformMatrix);
+        worldRenderer.draw(cube.transformMatrix, cube.renderType);
         
         // render centrePoint of cube
         worldRenderer.drawCOM();
-        // render line
+       
+        // render floor
+        worldRenderer.draw(glm::mat4(1.0f), line.renderType);
+        /*
         glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
         glm::mat4 lineModel = glm::mat4(1.0f); 
         lineModel = glm::translate(lineModel, linePosition);
-        glBindVertexArray(VAOForFloor);
+        glBindVertexArray(floorRenderer.VAO);
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(lineModel));
         glDrawArrays(GL_LINES, 0, 2);
-        
+        */
         // collision line and cube 
         // n . p = d
         float plane_distance = linePosition.y;
