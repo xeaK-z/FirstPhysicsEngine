@@ -317,10 +317,15 @@ int main()
       
 }
 
+bool spaceWasPressed = false;
+
 void processInput(GLFWwindow *window){
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
-    else if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+    else if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS && !spaceWasPressed){
         pause = !pause;
+    }
+    spaceWasPressed = glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS;
+        
 }
