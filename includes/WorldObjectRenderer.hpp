@@ -1,7 +1,13 @@
+#pragma once
+
 #include "shader.hpp"
+
+#include "RenderType.hpp"
+#include "WorldObject.hpp"
 
 // Math libraries
 #include <glm/glm.hpp>
+
 
 class WorldObjectRenderer{
     
@@ -19,13 +25,19 @@ class WorldObjectRenderer{
         3, 1, 2
         };
         unsigned int VAO;
+        unsigned int LineVAO;
         unsigned int COMVAO; // centre of mass
         WorldObjectRenderer();
-
+        /** Initalize render data for all world object render types. 
+         *  In other words the renderer has the recipes in rendering
+         *  a cube/line. 
+         */
         void initRenderData();
-        void draw(glm::mat4 transformMatrix);
+        void draw(glm::mat4 transformMatrix, RenderType renderType);
         void drawCOM();
 
     private:
+        void initCubeData();
+        void initLineData();
         
 };
