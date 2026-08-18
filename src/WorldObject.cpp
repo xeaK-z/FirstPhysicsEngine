@@ -6,8 +6,10 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-WorldObject::WorldObject(){ 
+
+WorldObject::WorldObject(RenderType renderType){ 
     transformMatrix = glm::translate(transformMatrix, cubePosition);
+    this->renderType = renderType;
 }
 
 void WorldObject::calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition){

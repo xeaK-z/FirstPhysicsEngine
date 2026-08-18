@@ -1,9 +1,14 @@
+#pragma once
+
 #include <vector>
 #include "shader.hpp"
+#include "RenderType.hpp"
 
 // Math libraries
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+
+
 
 class WorldObject{
     public:
@@ -18,12 +23,14 @@ class WorldObject{
         0.5f, 0.5f, 0.0f, // top right corner
         0.5f, -0.5f, 0.0f // bottom right corner
           };
-      
+        
+        RenderType renderType;
+        
           /* Convert from object coordinate space to world coordinate space*/
         glm::mat4 transformMatrix  = glm::mat4(1.0f);
         
         void calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition);
-        WorldObject();
+        WorldObject(RenderType renderType);
 
         
 };
