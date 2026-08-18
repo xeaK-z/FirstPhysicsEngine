@@ -20,39 +20,6 @@ WorldObjectRenderer::WorldObjectRenderer() :
 void WorldObjectRenderer::initRenderData(){
     initCubeData();
     initLineData();
-    /*
-    unsigned int VBO, EBO;  
-    glGenVertexArrays(1, &VAO);
-  
-    // Cube
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
-    glBindVertexArray(VAO);
-    
-    // Vertex data
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    // Index data
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    float centrePoint[] = {0.0f, 0.0f, 0.0f};
-    unsigned int originPointVBO;
-    glGenVertexArrays(1, &COMVAO);
-    glGenBuffers(1, &originPointVBO);
-    
-    glBindVertexArray(COMVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, originPointVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(centrePoint), centrePoint, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3*sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    */
 }
 
 

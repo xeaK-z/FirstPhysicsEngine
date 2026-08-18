@@ -51,11 +51,6 @@ int main()
     glEnable(GL_PROGRAM_POINT_SIZE);
     //Shader shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs");
 
-    float verticesForLine[] = {
-        -5.0f, 0.0f, 0.0f,
-        5.0f, 0.0f, 0.0f
-    };
-
     WorldObject cube(RenderType::CUBE);   
     WorldObject line(RenderType::LINE);
     WorldObjectRenderer worldRenderer;      
