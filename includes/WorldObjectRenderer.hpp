@@ -35,9 +35,12 @@ class WorldObjectRenderer{
          */
         void initRenderData();
         void draw(glm::mat4 transformMatrix, RenderType renderType);
+        void drawForce(float model[10]);
         void drawCOM();
 
     private:
+        Shader forceShader;
+
         void initCubeData();
         void initLineData();
         void initVectorData(float model[10]);

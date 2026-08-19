@@ -15,6 +15,7 @@
 
 WorldObjectRenderer::WorldObjectRenderer() : 
     shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs"),
+    forceShader("../../src/shaders/force/vertex.vs", "../../src/shaders/fragment.fs")
     {}
 
 void WorldObjectRenderer::initRenderData(){
@@ -53,12 +54,39 @@ void WorldObjectRenderer::draw(glm::mat4 transformMatrix, RenderType renderType)
 
             break;
     }
-    
-    
-    
+}
+
+void WorldObjectRenderer::drawForce(float model[6]){
+    this->initVectorData(model);
+    forceShader.use();
+
+     glm::mat4 view = glm::lookAt(
+    glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
+    glm::vec3(0.0f, 0.0f, 0.0f),  // looking at position in world
+    glm::vec3(0.0f, 1.0f, 0.0f)   // up
+    );
+
+    glm::mat4 projection = glm::perspective(
+    glm::radians(45.0f),
+    800.0f / 600.0f,
+    0.1f,
+    100.0f
+    );
+
+
+    int viewLoc = glGetUniformLocation(forceShader.ID, "view");
+    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
+    int projectionLoc = glGetUniformLocation(forceShader.ID, "projection");
+    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    int colorLoc = glGetUniformLocation(forceShader.ID, "color");
+    glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
+    glBindVertexArray(VectorVAO);
+    glDrawArrays(GL_LINES, 0, 2);
 }
 
 void WorldObjectRenderer::drawCOM(){
+    shaderProgram.use();
     glBindVertexArray(COMVAO);
     int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
     glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
