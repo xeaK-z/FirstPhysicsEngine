@@ -121,7 +121,7 @@ int main()
     **/
 
   //  linearForce.addForceAtPoint(&rigidBody, forceToApplyAt);
-    gravityForce.addForce(&rigidBody);
+   // gravityForce.addForce(&rigidBody);
     
     float inertiaTensor = (1.0f/6.0f) * rigidBody.mass * 1; // in terms of body space
     float inverseTensor = 1/inertiaTensor;
@@ -147,49 +147,52 @@ int main()
 
         // calculate physics
         
-        glm::vec3 accumulatedForce = rigidBody.linearAccumulator.sumForces();
-        rigidBody.acceleration = accumulatedForce * rigidBody.inverseMass;
-
-        
-        
-        if(!pause){
-        
-        cubePosition = cubePosition + rigidBody.velocity * deltaTime;
-        rigidBody.velocity = rigidBody.velocity + rigidBody.acceleration * deltaTime;
        
+        
+        /* If its not paused, calculate the physics.
+        */
+        if(!pause){
+            glm::vec3 accumulatedForce = rigidBody.linearAccumulator.sumForces();
+            rigidBody.acceleration = accumulatedForce * rigidBody.inverseMass;
+
+            cubePosition = cubePosition + rigidBody.velocity * deltaTime;
+            rigidBody.velocity = rigidBody.velocity + rigidBody.acceleration * deltaTime;
+            
+            glm::vec3 accumulatedTorqueForce = rigidBody.torqueAccumulator.sumForces();
+            
+            angularAcceleration = (inverseTensor *  accumulatedTorqueForce);
+            angularVelocity = angularVelocity + (angularAcceleration * deltaTime);
+
+            glm::vec3 col1 = cubeRotationMatrix[0];
+            glm::vec3 col2 = cubeRotationMatrix[1];
+            glm::vec3 col3 = cubeRotationMatrix[2];
+
+            
+            glm::vec3 new_col1 = glm::cross(angularVelocity, col1);
+            glm::vec3 new_col2 = glm::cross(angularVelocity, col2);
+            glm::vec3 new_col3 = glm::cross(angularVelocity, col3);
+
+            glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
+            
+            cubeRotationMatrix += derivativeRotationMatrix * deltaTime;
+
+
+                /*
+                Normalize the new vectors as because the angular Velocity gets bigger, 
+                the resulting cross product vector get larger thus losing its
+                orthonormal properties which can break the cube.
+
+                A good solution is to switch to quarternions to represent orientation 
+                instead.
+            */
+            cubeRotationMatrix[0] = glm::normalize(cubeRotationMatrix[0]);
+            cubeRotationMatrix[1] = glm::normalize(cubeRotationMatrix[1]);
+            cubeRotationMatrix[2] = glm::normalize(cubeRotationMatrix[2]);
         }
         
-        glm::vec3 accumulatedTorqueForce = rigidBody.torqueAccumulator.sumForces();
-        
-        angularAcceleration = (inverseTensor *  accumulatedTorqueForce);
-       // std::cout << angularAcceleration.x << ", " << angularAcceleration.y << ", " << angularAcceleration.z << "\n";
-        angularVelocity = angularVelocity + (angularAcceleration * deltaTime);
-        
-        glm::vec3 col1 = cubeRotationMatrix[0];
-        glm::vec3 col2 = cubeRotationMatrix[1];
-        glm::vec3 col3 = cubeRotationMatrix[2];
-
-        
-        glm::vec3 new_col1 = glm::cross(angularVelocity, col1);
-        glm::vec3 new_col2 = glm::cross(angularVelocity, col2);
-        glm::vec3 new_col3 = glm::cross(angularVelocity, col3);
-
-        glm::mat3 derivativeRotationMatrix = glm::mat3(new_col1, new_col2, new_col3);
-        
-        cubeRotationMatrix += derivativeRotationMatrix * deltaTime;
-
-        /*
-            Normalize the new vectors as because the angular Velocity gets bigger, 
-            the resulting cross product vector get larger thus losing its
-            orthonormal properties which can break the cube.
-
-            A good solution is to switch to quarternions to represent orientation 
-            instead.
+        /**  Render world objects after physics calculation
         */
-        cubeRotationMatrix[0] = glm::normalize(cubeRotationMatrix[0]);
-        cubeRotationMatrix[1] = glm::normalize(cubeRotationMatrix[1]);
-        cubeRotationMatrix[2] = glm::normalize(cubeRotationMatrix[2]);
-
+       
         // render cube
         cube.calculateTransformMatrix(cubeRotationMatrix, cubePosition);
         worldRenderer.draw(cube.transformMatrix, cube.renderType);
@@ -207,14 +210,7 @@ int main()
        
         // render floor
         worldRenderer.draw(glm::mat4(1.0f), line.renderType);
-        /*
-        glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
-        glm::mat4 lineModel = glm::mat4(1.0f); 
-        lineModel = glm::translate(lineModel, linePosition);
-        glBindVertexArray(floorRenderer.VAO);
-        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(lineModel));
-        glDrawArrays(GL_LINES, 0, 2);
-        */
+
         // collision line and cube 
         // n . p = d
         float plane_distance = linePosition.y;
