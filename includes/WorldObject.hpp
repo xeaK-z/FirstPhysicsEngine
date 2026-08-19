@@ -10,7 +10,11 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-
+/** This class is responsible for containing the position/orientation
+ *  information for rendering into the world. It does not contain 
+ *  any information regarding physics. 
+ * 
+ */
 
 class WorldObject{
     public:

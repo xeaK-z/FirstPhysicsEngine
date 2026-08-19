@@ -3,6 +3,11 @@
 #include "LinearAccumulator.hpp"
 #include "TorqueAccumulator.hpp"
 
+/** This class contains all the information regarding physics.
+ *  A rigid body attached to a world object is eligible for 
+ *  undergoing physics calculations within the world.
+ */
+
 class RigidBody{
     public: 
         float mass = 1.0f;
