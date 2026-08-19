@@ -3,6 +3,7 @@
 // ****
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include "shader.hpp"
 
 // Math libraries
@@ -38,12 +39,11 @@ bool pause = true;
 
 void processInput(GLFWwindow *window);
 
-
-void World::startSimulation()
-{
+World::World(){
+    
     glfwInit();
 
-    GLFWwindow* window = glfwCreateWindow(800,600,"Test",nullptr,nullptr);
+    window = glfwCreateWindow(800,600,"Test",nullptr,nullptr);
 
     glfwMakeContextCurrent(window);
 
@@ -51,14 +51,20 @@ void World::startSimulation()
     
     glEnable(GL_PROGRAM_POINT_SIZE);
 
+    worldRenderer = std::make_unique<WorldObjectRenderer>();
+
+};
+
+void World::startSimulation()
+{
     WorldObject cube(RenderType::CUBE);  
     cube.createRigidBody(); 
 
     WorldObject line(RenderType::LINE);
-    WorldObjectRenderer worldRenderer;   
+   // WorldObjectRenderer worldRenderer;   
     line.position = glm::vec3(0, -1.5 ,0);
     
-    worldRenderer.initRenderData();
+    worldRenderer->initRenderData();
     
     glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
     glm::vec3 forceToApply = glm::vec3(50,-10, 0) ; // end point
@@ -69,7 +75,7 @@ void World::startSimulation()
     
     double lastFrame = 0;
 
-    int colorLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "color");
+    int colorLoc = glGetUniformLocation(worldRenderer->shaderProgram.ID, "color");
 
     glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
     
@@ -157,7 +163,7 @@ void World::startSimulation()
        
         // render cube
         cube.calculateTransformMatrix(cube.rotationMatrix, cube.position);
-        worldRenderer.draw(cube.transformMatrix, cube.renderType);
+        worldRenderer->draw(cube.transformMatrix, cube.renderType);
         // render force
         forceToDisplay.position = cube.transformMatrix * glm::vec4(forceToApplyAt, 1 );
         glm::vec3 endpoint = forceToDisplay.position + forceToApply;
@@ -166,12 +172,12 @@ void World::startSimulation()
                                 endpoint.x, endpoint.y, endpoint.z}; 
 
            
-        worldRenderer.drawForce(verticesForForce);
+        worldRenderer->drawForce(verticesForForce);
         // render centrePoint of cube
-        worldRenderer.drawCOM();
+        worldRenderer->drawCOM();
        
         // render floor
-        worldRenderer.draw(glm::mat4(1.0f), line.renderType);
+        worldRenderer->draw(glm::mat4(1.0f), line.renderType);
 
         // collision line and cube 
         // n . p = d
