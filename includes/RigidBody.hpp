@@ -13,6 +13,12 @@ class RigidBody{
         float mass = 1.0f;
         float inverseMass = 1/mass;
 
+        float inertiaTensor = (1.0f/6.0f) * mass * 1; // in terms of body space
+        float inverseTensor = 1/inertiaTensor;
+
+        glm::vec3 angularVelocity = glm::vec3(0,0,0);
+        glm::vec3 angularAcceleration = glm::vec3(0,0,0);
+
         glm::vec3 velocity = glm::vec3(0,0,0);
         glm::vec3 acceleration = glm::vec3(0,0,0);
 
