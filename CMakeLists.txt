@@ -44,6 +44,8 @@ add_executable(App
         includes/RenderType.hpp
         includes/World.hpp
         src/World.cpp
+        includes/PhysicsEngine.hpp
+        src/PhysicsEngine.cpp
 )
 
 target_include_directories(App PRIVATE
