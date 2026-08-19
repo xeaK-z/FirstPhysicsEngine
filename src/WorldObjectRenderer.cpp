@@ -16,7 +16,40 @@
 WorldObjectRenderer::WorldObjectRenderer() : 
     shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs"),
     forceShader("../../src/shaders/force/vertex.vs", "../../src/shaders/fragment.fs")
-    {}
+    {
+        /** Calculate matrixes view and projection for rendering pipeline.
+         *  We don't calculate model matrix as it varies for each world object.
+         *  For instance force takes a different model matrix for rendering.
+         *  compared to a cube.
+         */
+        glm::mat4 view = glm::lookAt(
+        glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
+        glm::vec3(0.0f, 0.0f, 0.0f),  // looking at position in world
+        glm::vec3(0.0f, 1.0f, 0.0f)   // up
+        );
+
+        glm::mat4 projection = glm::perspective(
+        glm::radians(45.0f),
+        800.0f / 600.0f,
+        0.1f,
+        100.0f
+        );
+
+        shaderProgram.use();
+        // shader Program
+        int viewLoc = glGetUniformLocation(shaderProgram.ID, "view");
+        glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
+        int projectionLoc = glGetUniformLocation(shaderProgram.ID, "projection");
+        glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+        forceShader.use();
+        // force Shader
+        int viewLoc2 = glGetUniformLocation(forceShader.ID, "view");
+        glUniformMatrix4fv(viewLoc2, 1, GL_FALSE, glm::value_ptr(view));
+
+        int projectionLoc2 = glGetUniformLocation(forceShader.ID, "projection");
+        glUniformMatrix4fv(projectionLoc2, 1, GL_FALSE, glm::value_ptr(projection));
+    }
 
 void WorldObjectRenderer::initRenderData(){
     initCubeData();
@@ -59,26 +92,6 @@ void WorldObjectRenderer::draw(glm::mat4 transformMatrix, RenderType renderType)
 void WorldObjectRenderer::drawForce(float model[6]){
     this->initVectorData(model);
     forceShader.use();
-
-     glm::mat4 view = glm::lookAt(
-    glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
-    glm::vec3(0.0f, 0.0f, 0.0f),  // looking at position in world
-    glm::vec3(0.0f, 1.0f, 0.0f)   // up
-    );
-
-    glm::mat4 projection = glm::perspective(
-    glm::radians(45.0f),
-    800.0f / 600.0f,
-    0.1f,
-    100.0f
-    );
-
-
-    int viewLoc = glGetUniformLocation(forceShader.ID, "view");
-    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
-
-    int projectionLoc = glGetUniformLocation(forceShader.ID, "projection");
-    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
     int colorLoc = glGetUniformLocation(forceShader.ID, "color");
     glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
     glBindVertexArray(VectorVAO);

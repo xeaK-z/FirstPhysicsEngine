@@ -58,38 +58,11 @@ int main()
     glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
     
     worldRenderer.initRenderData();
-    // Matrix Transformations
-    // transform from object space to world space
     
-    glm::mat4 view = glm::lookAt(
-    glm::vec3(0.0f, 0.0f, 5.0f),  // camera position in world
-    glm::vec3(0.0f, 0.0f, 0.0f),  // looking at position in world
-    glm::vec3(0.0f, 1.0f, 0.0f)   // up
-    );
-
-    glm::mat4 projection = glm::perspective(
-    glm::radians(45.0f),
-    800.0f / 600.0f,
-    0.1f,
-    100.0f
-    );
-
-    worldRenderer.shaderProgram.use();
-
-    int modelLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "model");
-
-    int viewLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "view");
-    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
-
-    int projectionLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "projection");
-    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
-
     glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
     glm::vec3 forceToApply = glm::vec3(2,-1, 0); // end point
     WorldObject forceToDisplay(RenderType::VECTOR);
     
-    
-
     RigidBody rigidBody;
     
     glm::vec3 normalVector = glm::vec3(0,1,0);
