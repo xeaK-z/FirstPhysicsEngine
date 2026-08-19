@@ -84,8 +84,11 @@ int main()
     int projectionLoc = glGetUniformLocation(worldRenderer.shaderProgram.ID, "projection");
     glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
-    glm::vec3 forceToApplyAt = {-0.3f, 0.5f, 0.0f};
-    glm::vec3 forceToApply = glm::vec3(2,-1, 0);
+    glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
+    glm::vec3 forceToApply = glm::vec3(2,-1, 0); // end point
+    WorldObject forceToDisplay(RenderType::VECTOR);
+    
+    
 
     RigidBody rigidBody;
     
@@ -117,7 +120,7 @@ int main()
      * Only add the forces in once
     **/
 
-    linearForce.addForceAtPoint(&rigidBody, forceToApplyAt);
+  //  linearForce.addForceAtPoint(&rigidBody, forceToApplyAt);
     gravityForce.addForce(&rigidBody);
     
     float inertiaTensor = (1.0f/6.0f) * rigidBody.mass * 1; // in terms of body space
@@ -190,7 +193,15 @@ int main()
         // render cube
         cube.calculateTransformMatrix(cubeRotationMatrix, cubePosition);
         worldRenderer.draw(cube.transformMatrix, cube.renderType);
+        // render force
+        forceToDisplay.cubePosition = cube.transformMatrix * glm::vec4(forceToApplyAt, 1 );
+        glm::vec3 endpoint = forceToDisplay.cubePosition + forceToApply;
         
+        float verticesForForce[6] = {forceToDisplay.cubePosition.x, forceToDisplay.cubePosition.y, forceToDisplay.cubePosition.z,
+                                endpoint.x, endpoint.y, endpoint.z}; 
+
+           
+        worldRenderer.drawForce(verticesForForce);
         // render centrePoint of cube
         worldRenderer.drawCOM();
        
