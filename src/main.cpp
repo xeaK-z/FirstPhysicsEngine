@@ -33,7 +33,7 @@
 /*-------------------------------------------*/
 #include "shader.hpp"
 
-bool pause = false;
+bool pause = true;
 
 void processInput(GLFWwindow *window);
 
