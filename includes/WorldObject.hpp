@@ -15,7 +15,7 @@ class WorldObject{
         /* Represents position in the world. This is the default position to spawn
            an object in.
         */
-        glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
+        glm::vec3 position = glm::vec3(0, 1.5, 0);
 
         float model[20];
 
