@@ -53,9 +53,8 @@ int main()
 
     WorldObject cube(RenderType::CUBE);   
     WorldObject line(RenderType::LINE);
-    WorldObjectRenderer worldRenderer;      
-    glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
-    glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
+    WorldObjectRenderer worldRenderer;   
+    line.position = glm::vec3(0, -1.5 ,0);
     
     worldRenderer.initRenderData();
     
@@ -128,7 +127,7 @@ int main()
             glm::vec3 accumulatedForce = rigidBody.linearAccumulator.sumForces();
             rigidBody.acceleration = accumulatedForce * rigidBody.inverseMass;
 
-            cubePosition = cubePosition + rigidBody.velocity * deltaTime;
+            cube.position = cube.position + rigidBody.velocity * deltaTime;
             rigidBody.velocity = rigidBody.velocity + rigidBody.acceleration * deltaTime;
             
             glm::vec3 accumulatedTorqueForce = rigidBody.torqueAccumulator.sumForces();
@@ -167,13 +166,13 @@ int main()
         */
        
         // render cube
-        cube.calculateTransformMatrix(cubeRotationMatrix, cubePosition);
+        cube.calculateTransformMatrix(cubeRotationMatrix, cube.position);
         worldRenderer.draw(cube.transformMatrix, cube.renderType);
         // render force
-        forceToDisplay.cubePosition = cube.transformMatrix * glm::vec4(forceToApplyAt, 1 );
-        glm::vec3 endpoint = forceToDisplay.cubePosition + forceToApply;
+        forceToDisplay.position = cube.transformMatrix * glm::vec4(forceToApplyAt, 1 );
+        glm::vec3 endpoint = forceToDisplay.position + forceToApply;
         
-        float verticesForForce[6] = {forceToDisplay.cubePosition.x, forceToDisplay.cubePosition.y, forceToDisplay.cubePosition.z,
+        float verticesForForce[6] = {forceToDisplay.position.x, forceToDisplay.position.y, forceToDisplay.position.z,
                                 endpoint.x, endpoint.y, endpoint.z}; 
 
            
@@ -186,7 +185,7 @@ int main()
 
         // collision line and cube 
         // n . p = d
-        float plane_distance = linePosition.y;
+        float plane_distance = line.position.y;
         
         int numOfVertices = std::size(cube.vertices) / 3;
         
