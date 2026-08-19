@@ -1,7 +1,9 @@
 #pragma once
 
 #include <vector>
-#include "shader.hpp"
+#include <optional>
+
+#include "RigidBody.hpp"
 #include "RenderType.hpp"
 
 // Math libraries
@@ -27,11 +29,13 @@ class WorldObject{
           };
         
         RenderType renderType;
-        
+        std::optional<RigidBody> rigidBody;
+      
           /* Convert from object coordinate space to world coordinate space*/
         glm::mat4 transformMatrix  = glm::mat4(1.0f);
         
         void calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition);
         WorldObject(RenderType renderType);
         WorldObject(RenderType renderType, float *model);
+        void createRigidBody();
 };

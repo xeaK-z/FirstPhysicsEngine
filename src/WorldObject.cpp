@@ -1,6 +1,7 @@
 #include "WorldObject.hpp"
 #include <iostream>
 #include <vector>
+#include "RigidBody.hpp"
 
 // Math libraries
 #include <glm/glm.hpp>
@@ -27,4 +28,8 @@ void WorldObject::calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::ve
     translation = glm::translate(translation, position);
     
     transformMatrix = translation * rotation;
+}
+
+void WorldObject::createRigidBody(){
+    rigidBody.emplace();
 }
