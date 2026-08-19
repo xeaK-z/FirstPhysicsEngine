@@ -17,6 +17,8 @@ class WorldObject{
         */
         glm::vec3 cubePosition = glm::vec3(0, 1.5, 0);
 
+        float model[20];
+
         float vertices[12] = {
         -0.5f, 0.5f, 0.0f, // top left corner
         -0.5f, -0.5f, 0.0f, // bottom left corner
@@ -31,6 +33,5 @@ class WorldObject{
         
         void calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition);
         WorldObject(RenderType renderType);
-
-        
+        WorldObject(RenderType renderType, float *model);
 };

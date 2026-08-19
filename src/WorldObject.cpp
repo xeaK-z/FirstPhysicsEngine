@@ -12,6 +12,11 @@ WorldObject::WorldObject(RenderType renderType){
     this->renderType = renderType;
 }
 
+WorldObject::WorldObject(RenderType renderType, float *model){
+    transformMatrix = glm::translate(transformMatrix, cubePosition);
+    this->renderType = renderType;
+}
+
 void WorldObject::calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition){
     /*
         convert from object coordinates to world coordinates.
