@@ -22,6 +22,7 @@ class WorldObject{
            an object in.
         */
         glm::vec3 position = glm::vec3(0, 1.5, 0);
+        glm::mat3 rotationMatrix = glm::mat3(1.0f); 
 
         float model[20];
 
