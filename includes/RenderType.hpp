@@ -3,4 +3,5 @@
 enum class RenderType {
     CUBE,
     LINE,
+    VECTOR,
 };

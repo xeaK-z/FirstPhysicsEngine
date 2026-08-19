@@ -27,6 +27,7 @@ class WorldObjectRenderer{
         unsigned int VAO;
         unsigned int LineVAO;
         unsigned int COMVAO; // centre of mass
+        unsigned int VectorVAO;
         WorldObjectRenderer();
         /** Initalize render data for all world object render types. 
          *  In other words the renderer has the recipes in rendering
@@ -39,5 +40,6 @@ class WorldObjectRenderer{
     private:
         void initCubeData();
         void initLineData();
+        void initVectorData(float model[10]);
         
 };
