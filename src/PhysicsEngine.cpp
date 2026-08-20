@@ -50,3 +50,12 @@ void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
         
         cube->rigidBody->torqueAccumulator.clearForces();
 }
+
+ void PhysicsEngine::resolveCollisions(WorldObject line, WorldObject &cube){
+        Contact contact;
+        
+        if(collisionDetector.planeAndCube(line, cube, contact)){
+            contact.calculateBasisMatrix();
+            collisionResolver.resolve(contact, &cube);
+        }
+ }

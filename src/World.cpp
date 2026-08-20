@@ -58,8 +58,9 @@ World::World(){
 };
 
 void World::startSimulation()
-{
+{   
     PhysicsEngine physicsEngine;
+    
     WorldObject cube(RenderType::CUBE);  
     cube.createRigidBody(); 
 
@@ -72,9 +73,6 @@ void World::startSimulation()
     glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
     glm::vec3 forceToApply = glm::vec3(50,-10, 0) ; // end point
     WorldObject forceToDisplay(RenderType::VECTOR);
-    
-    glm::vec3 normalVector = glm::vec3(0,1,0);
-    float restitution = 0.6f;
     
     double lastFrame = 0;
 
@@ -113,14 +111,12 @@ void World::startSimulation()
 
         // calculate physics
           
-        /* If its not paused, calculate the physics.
-        */
+        // If its not paused, calculate the physics.
         if(!pause){
             physicsEngine.updateObject(&cube, deltaTime);
         }
         
-        /**  Render world objects after physics calculation
-        */
+        //  Render world objects after physics calculation
        
         // render cube
         cube.calculateTransformMatrix(cube.rotationMatrix, cube.position);
@@ -140,100 +136,18 @@ void World::startSimulation()
         // render floor
         worldRenderer->draw(glm::mat4(1.0f), line.renderType);
 
-        // collision line and cube 
-        // n . p = d
-        float plane_distance = line.position.y;
-        
-        int numOfVertices = std::size(cube.vertices) / 3;
-        
-        unsigned int z = 0;
+        //check for collisions
+
         unsigned int contactCount = 0;
 
         // calculate contact basis
-        glm::vec3 contactNormal = normalVector;
-        
-        for(unsigned int i = 0; i < numOfVertices; i++){
-            glm::vec4 worldPosOfVertex = cube.transformMatrix * glm::vec4(cube.vertices[z], cube.vertices[z+1], cube.vertices[z+2], 1.0f);
-            float distanceOfVertexAndPlane = glm::dot(normalVector, glm::vec3(worldPosOfVertex.x, worldPosOfVertex.y, worldPosOfVertex.z) - plane_distance);
-
-            // if a vertex collides with the floor
-             if(distanceOfVertexAndPlane < 0){
-            /*
-                Create a basis matrix in which it stores the axes of the contact coordinate system
-                X axis is direction of the contact normal (contactNormal).
-            */
-            contactNormal = glm::normalize(contactNormal); 
-            glm::vec3 yAxis = glm::vec3(1,0,0);
-            glm::vec3 zAxis = glm::cross(yAxis, contactNormal);
-            zAxis = glm::normalize(zAxis);
-            yAxis = glm::cross(zAxis, contactNormal);
-            glm::mat3 basisMatrix = glm::mat3(contactNormal, yAxis, zAxis);
-            
-            // linear transformation matrix to convert world --> contact coords
-            glm::mat3 inverseBasisMatrix = glm::transpose(basisMatrix);
-            
-            glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (cube.transformMatrix * glm::vec4(0,0,0,1));
-           // std::cout <<  "NORmAL VELOCITY:: " << relativeContactPositionToObjectOrigin.x << ", " << relativeContactPositionToObjectOrigin.y << ", " << relativeContactPositionToObjectOrigin.z << "\n";
-            glm::vec3 torquePerUnitImpulse = glm::cross(relativeContactPositionToObjectOrigin, contactNormal);
-            glm::vec3 angularVelocityPerUnitImpulse = cube.rigidBody->inverseTensor * torquePerUnitImpulse;
-            glm::vec3 linearVelocityFromAngularVelocity = glm::cross(angularVelocityPerUnitImpulse, relativeContactPositionToObjectOrigin);
-            glm::vec3 velocityPerUnitImpulse = inverseBasisMatrix * linearVelocityFromAngularVelocity;
-            float deltaVelocity = velocityPerUnitImpulse.x;
-         
-        //     std::cout <<  "velocity per unit:: " << velocityPerUnitImpulse.x << ", " << velocityPerUnitImpulse.y << ", " << velocityPerUnitImpulse.z << "\n";
-           // float deltaVelocity = glm::dot(linearVelocityFromAngularVelocity, contactNormal);
-
-            deltaVelocity += cube.rigidBody->inverseMass;
-            
-            glm::vec3 testVelocity = glm::cross(cube.rigidBody->angularVelocity, relativeContactPositionToObjectOrigin);
-            testVelocity += cube.rigidBody->velocity;
-       //      std::cout <<  "NORmAL VELOCITY:: " << testVelocity.x << ", " << testVelocity.y << ", " << testVelocity.z << "\n";
-            glm::vec3 contactVelocity = inverseBasisMatrix * testVelocity;
-       
-            if(contactVelocity.x < 0.0f){
-            
-            float desiredDeltaVelocity = -contactVelocity.x * (1 + restitution);
-
-            glm::vec3 impulseContact;
-            impulseContact.x = desiredDeltaVelocity/deltaVelocity;
-            impulseContact.y = 0;
-            impulseContact.z = 0;
-
-            
-            glm::vec3 impulseWorld = basisMatrix * impulseContact;
-            glm::vec3 impulsiveTorque = glm::cross(relativeContactPositionToObjectOrigin, impulseWorld);
-            glm::vec3 angularVelocityChange = cube.rigidBody->inverseTensor * impulsiveTorque;
-           // std::cout <<  "ANGULAR VELOCITY:: " << angularVelocityChange.x << ", " << angularVelocityChange.y << ", " << angularVelocityChange.z << "\n";
-            cube.rigidBody->velocity = cube.rigidBody->velocity + impulseWorld * cube.rigidBody->inverseMass;
-            cube.rigidBody->angularVelocity = cube.rigidBody->angularVelocity + angularVelocityChange;
-           
-        }
-
-        /*    if(separatingVelocity < 0){
-
-            float newSepVelocity = -separatingVelocity * restitution;
-            float deltaVelocity = newSepVelocity - separatingVelocity;
-
-            float impulse = deltaVelocity / inverseMass;
-            glm::vec3 impulseAppliedToContactNormal = normalVector * impulse;
-        //    std::cout << impulseAppliedToContactNormal.x << ", " << impulseAppliedToContactNormal.y << ", " << impulseAppliedToContactNormal.z << "\n";
-           Velocity = Velocity + impulseAppliedToContactNormal * inverseMass;
-        }*/
-
-
-
+        physicsEngine.resolveCollisions(line, cube);
+        /*
             contactPoints[contactCount] = worldPosOfVertex;
             contactCount++;
             }
             z = z + 3;
-        }
-
-
-        //   glm::vec4 worldPos = model * glm::vec4(vertices[3], vertices[4], vertices[5], 1.0f);
-       // float test = glm::dot(normalVector, glm::vec3(worldPos.x, worldPos.y, worldPos.z) - plane_distance);
-      //  std::cout << test << '\n';
-
-        
+        */
       /*
        for(unsigned int i = 0; i < contactCount; i++){
         std::cout << "CONTACT NUMBER" << i + 1<< "\n";
@@ -242,9 +156,6 @@ void World::startSimulation()
           << contactPoints[i].z << '\n';
        }
           */
-          
-       
-      
         glfwSwapBuffers(window);   
         glfwPollEvents();
      }
