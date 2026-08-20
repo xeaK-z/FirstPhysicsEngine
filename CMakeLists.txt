@@ -46,6 +46,12 @@ add_executable(App
         src/World.cpp
         includes/PhysicsEngine.hpp
         src/PhysicsEngine.cpp
+        includes/CollisionDetector.hpp
+        src/CollisionDetector.cpp
+        includes/Contact.hpp
+        src/Contact.cpp
+        src/CollisionResolver.cpp
+        includes/CollisionResolver.hpp
 )
 
 target_include_directories(App PRIVATE
