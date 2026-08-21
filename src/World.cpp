@@ -23,16 +23,9 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#include "RigidBody.hpp"
-
 /* Force Generators */
 #include "LinearForce.hpp"
 #include "GravityForce.hpp"
-
-/* Force Accumulators*/
-#include "ForceAccumulator.hpp"
-#include "TorqueAccumulator.hpp"
-#include "LinearAccumulator.hpp"
 #include "String"
 
 /*-------------------------------------------*/
@@ -109,7 +102,6 @@ void World::startSimulation()
     
     LinearForce linearForce;
     linearForce.force = forceToApply;
-    
    
     this->addObject(cube);
     this->addObject(line);
@@ -142,7 +134,6 @@ void World::startSimulation()
 
         // calculate physics
           
-        // If its not paused, calculate the physics.
         // If its not paused, calculate the physics for every world object that has a rigid body.
         if(!pause){
             for(WorldObject* obj: this->worldObjects){
