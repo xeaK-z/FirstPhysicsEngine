@@ -57,7 +57,10 @@ void WorldObjectRenderer::initRenderData(){
 }
 
 
-void WorldObjectRenderer::draw(glm::mat4 transformMatrix, RenderType renderType){
+void WorldObjectRenderer::draw(WorldObject &worldObject){
+    worldObject.calculateTransformMatrix();
+    glm::mat4 transformMatrix = worldObject.transformMatrix;
+    RenderType renderType = worldObject.renderType;
     shaderProgram.use();
     int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
     int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
@@ -100,10 +103,7 @@ void WorldObjectRenderer::drawForce(float model[6]){
 
 void WorldObjectRenderer::drawCOM(){
     shaderProgram.use();
-    glBindVertexArray(COMVAO);
-    int colorLoc = glGetUniformLocation(shaderProgram.ID, "color");
-    glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
-    glDrawArrays(GL_POINTS, 0, 1);
+    
 
 }
 
