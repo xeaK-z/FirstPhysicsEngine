@@ -57,6 +57,10 @@ World::World(){
 
 };
 
+void World::addObject(WorldObject &object){
+    worldObjects.push_back(&object);
+}
+
 void World::startSimulation()
 {   
     PhysicsEngine physicsEngine;
