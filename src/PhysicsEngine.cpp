@@ -56,10 +56,20 @@ void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
 }
 
  void PhysicsEngine::resolveCollisions(WorldObject line, WorldObject &cube){
+ void PhysicsEngine::resolveCollisions(WorldObject *line, WorldObject *cube){
         Contact contact;
-        
-        if(collisionDetector.planeAndCube(line, cube, contact)){
+     
+        if(line->renderType != RenderType::LINE)return;
+        if(collisionDetector.checkCollisions(line, cube, contact)){
             contact.calculateBasisMatrix();
-            collisionResolver.resolve(contact, &cube);
+            collisionResolver.resolve(contact, cube);
         }
+
+        /*
+        
+        if(collisionDetector.planeAndCube(*line, *cube, contact)){
+            contact.calculateBasisMatrix();
+            collisionResolver.resolve(contact, cube);
+        }
+            */
  }

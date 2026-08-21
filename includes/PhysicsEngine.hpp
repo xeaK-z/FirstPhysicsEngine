@@ -10,6 +10,7 @@ class PhysicsEngine{
 
         void updateObject(WorldObject *cube, float deltaTime);
         void resolveCollisions(WorldObject line, WorldObject &cube);
+        void resolveCollisions(WorldObject *line, WorldObject *cube);
 
     private:
         GravityForce gravityForce;
