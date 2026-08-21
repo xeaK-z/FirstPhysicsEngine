@@ -1,14 +1,27 @@
 #include <iostream>
 #include <filesystem>
 
+#include "RenderType.hpp"
+
 #include "CollisionDetector.hpp"
 #include "Contact.hpp"
 #include "WorldObject.hpp"
+
 
 // Math libraries
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+
+bool CollisionDetector::checkCollisions(WorldObject *obj, WorldObject *obj2, Contact& contact){
+    if(obj->renderType == RenderType::LINE && obj2->renderType == RenderType::CUBE){
+        if(CollisionDetector::planeAndCube(*obj, *obj2, contact)){
+            return true;
+        };
+        }
+    
+    return false;
+}
 
 bool CollisionDetector::planeAndCube(WorldObject line, WorldObject cube, Contact& contact){
     // collision line and cube 
@@ -27,15 +40,13 @@ bool CollisionDetector::planeAndCube(WorldObject line, WorldObject cube, Contact
             glm::vec3 relativeContactPositionToObjectOrigin = worldPosOfVertex - (cube.transformMatrix * glm::vec4(0,0,0,1));
             contact.contactNormal = contactNormal;
             contact.relativeContactPositionToObjectOrigin = relativeContactPositionToObjectOrigin;
-            return(true);
             /** data to return
              * 
              * contactNormal = glm::normalize(contactNormal)
              *  */ 
-            
+            return true;
         }
         z = z + 3;
-        
     }
-    return(false);
+    return false;
 }
