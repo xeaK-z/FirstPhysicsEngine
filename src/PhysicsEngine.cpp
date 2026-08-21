@@ -9,6 +9,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
+        if(!cube->rigidBody)return;
         gravityForce.mass = cube->rigidBody->mass;
         gravityForce.addForce(&cube->rigidBody.value());
         glm::vec3 accumulatedForce = cube->rigidBody->linearAccumulator.sumForces();
@@ -57,6 +58,7 @@ void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
 
  void PhysicsEngine::resolveCollisions(WorldObject line, WorldObject &cube){
  void PhysicsEngine::resolveCollisions(WorldObject *line, WorldObject *cube){
+        if(!cube->rigidBody)return;
         Contact contact;
      
         if(line->renderType != RenderType::LINE)return;
