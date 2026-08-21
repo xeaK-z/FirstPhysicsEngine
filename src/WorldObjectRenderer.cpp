@@ -1,6 +1,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 
 #include "WorldObjectRenderer.hpp"
+#include "WorldObject.hpp"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -82,13 +83,10 @@ void WorldObjectRenderer::draw(WorldObject &worldObject){
             break;
         
         case RenderType::LINE:
-            glm::vec3 linePosition = glm::vec3(0, -1.5 ,0);
             
             glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
-            glm::mat4 lineModel = glm::mat4(1.0f); 
-            lineModel = glm::translate(lineModel, linePosition);
             glBindVertexArray(LineVAO);
-            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(lineModel));
+            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(transformMatrix));
             glDrawArrays(GL_LINES, 0, 2);
             break;
 
