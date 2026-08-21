@@ -1,6 +1,7 @@
 #include "PhysicsEngine.hpp"
 #include "WorldObject.hpp"
 #include "GravityForce.hpp"
+#include "RenderType.hpp"
 
 // Math libraries
 #include <glm/glm.hpp>
@@ -45,6 +46,9 @@ void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
         cube->rotationMatrix[0] = glm::normalize(cube->rotationMatrix[0]);
         cube->rotationMatrix[1] = glm::normalize(cube->rotationMatrix[1]);
         cube->rotationMatrix[2] = glm::normalize(cube->rotationMatrix[2]);
+
+        /* tell object to update transform Matrix*/
+        cube->calculateTransformMatrix();
 
         cube->rigidBody->linearAccumulator.clearForces();
         
