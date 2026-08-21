@@ -18,6 +18,7 @@ WorldObjectRenderer::WorldObjectRenderer() :
     shaderProgram("../../src/shaders/vertex.vs", "../../src/shaders/fragment.fs"),
     forceShader("../../src/shaders/force/vertex.vs", "../../src/shaders/fragment.fs")
     {
+        initRenderData();
         /** Calculate matrixes view and projection for rendering pipeline.
          *  We don't calculate model matrix as it varies for each world object.
          *  For instance force takes a different model matrix for rendering.

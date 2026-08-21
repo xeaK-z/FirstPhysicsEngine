@@ -89,10 +89,7 @@ void World::startSimulation()
     cube2.createRigidBody();
   
     WorldObject line(RenderType::LINE);
-   // WorldObjectRenderer worldRenderer;   
     line.position = glm::vec3(0, -1.5 ,0);
-    
-    worldRenderer->initRenderData();
 
     
     glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
