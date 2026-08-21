@@ -154,24 +154,17 @@ void World::startSimulation()
         }
         
         //  Render world objects after physics calculation
+        for(WorldObject* obj: this->worldObjects){
+            worldRenderer->draw(*obj);
+        }
        
-        // render cube
-        cube.calculateTransformMatrix(cube.rotationMatrix, cube.position);
-        worldRenderer->draw(cube.transformMatrix, cube.renderType);
-        // render force
         forceToDisplay.position = cube.transformMatrix * glm::vec4(forceToApplyAt, 1 );
         glm::vec3 endpoint = forceToDisplay.position + forceToApply;
         
         float verticesForForce[6] = {forceToDisplay.position.x, forceToDisplay.position.y, forceToDisplay.position.z,
                                 endpoint.x, endpoint.y, endpoint.z}; 
 
-           
         worldRenderer->drawForce(verticesForForce);
-        // render centrePoint of cube
-        worldRenderer->drawCOM();
-       
-        // render floor
-        worldRenderer->draw(glm::mat4(1.0f), line.renderType);
 
         //check for collisions
 
