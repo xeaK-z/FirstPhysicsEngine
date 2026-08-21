@@ -166,12 +166,16 @@ void World::startSimulation()
 
         worldRenderer->drawForce(verticesForForce);
 
-        //check for collisions
+        //check for collisions in the world
 
         unsigned int contactCount = 0;
-
-        // calculate contact basis
-        physicsEngine.resolveCollisions(line, cube);
+        for(WorldObject* obj: this->worldObjects){
+            for(WorldObject* obj2: this->worldObjects){
+                physicsEngine.resolveCollisions(obj2, obj);
+            }
+            
+        }
+        
         /*
             contactPoints[contactCount] = worldPosOfVertex;
             contactCount++;
