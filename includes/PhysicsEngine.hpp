@@ -9,7 +9,6 @@ class PhysicsEngine{
         CollisionResolver collisionResolver;
 
         void updateObject(WorldObject *cube, float deltaTime);
-        void resolveCollisions(WorldObject line, WorldObject &cube);
         void resolveCollisions(WorldObject *line, WorldObject *cube);
 
     private:

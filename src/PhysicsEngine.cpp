@@ -56,7 +56,6 @@ void PhysicsEngine::updateObject(WorldObject *cube, float deltaTime){
         cube->rigidBody->torqueAccumulator.clearForces();
 }
 
- void PhysicsEngine::resolveCollisions(WorldObject line, WorldObject &cube){
  void PhysicsEngine::resolveCollisions(WorldObject *line, WorldObject *cube){
         if(!cube->rigidBody)return;
         Contact contact;
