@@ -66,6 +66,7 @@ void WorldObjectRenderer::draw(WorldObject &worldObject){
     int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
     switch(renderType){
         case RenderType::CUBE:
+        
             glBindVertexArray(VAO);
     
             glUniform4f(colorLoc, 0.0, 0.0, 1.0 , 1.0);
@@ -73,6 +74,11 @@ void WorldObjectRenderer::draw(WorldObject &worldObject){
             glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(transformMatrix));   
             
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+            glBindVertexArray(COMVAO);
+            glUniform4f(colorLoc, 1.0, 0.0, 0.0 , 1.0);
+            glDrawArrays(GL_POINTS, 0, 1);
+
             break;
         
         case RenderType::LINE:
