@@ -18,14 +18,14 @@ WorldObject::WorldObject(RenderType renderType, float *model){
     this->renderType = renderType;
 }
 
-void WorldObject::calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 position){
+void WorldObject::calculateTransformMatrix(){
     /*
         convert from object coordinates to world coordinates.
     */
 
-    glm::mat4 rotation = glm::mat4(cubeRotationMatrix);
+    glm::mat4 rotation = glm::mat4(this->rotationMatrix);
     glm::mat4 translation = glm::mat4(1.0f); 
-    translation = glm::translate(translation, position);
+    translation = glm::translate(translation, this->position);
     
     transformMatrix = translation * rotation;
 }

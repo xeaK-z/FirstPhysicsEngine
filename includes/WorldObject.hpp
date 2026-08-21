@@ -38,8 +38,7 @@ class WorldObject{
       
           /* Convert from object coordinate space to world coordinate space*/
         glm::mat4 transformMatrix  = glm::mat4(1.0f);
-        
-        void calculateTransformMatrix(glm::mat3 cubeRotationMatrix, glm::vec3 cubePosition);
+        void calculateTransformMatrix();
         WorldObject(RenderType renderType);
         WorldObject(RenderType renderType, float *model);
         void createRigidBody();
