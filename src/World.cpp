@@ -33,6 +33,7 @@
 #include "ForceAccumulator.hpp"
 #include "TorqueAccumulator.hpp"
 #include "LinearAccumulator.hpp"
+#include "String"
 
 /*-------------------------------------------*/
 #include "shader.hpp"
@@ -61,6 +62,19 @@ void World::addObject(WorldObject &object){
     worldObjects.push_back(&object);
 }
 
+std::string objectTypeToString(RenderType type) {
+    switch (type) {
+        case RenderType::CUBE:
+            return "Cube";
+        case RenderType::LINE:
+            return "Plane";
+        case RenderType::VECTOR:
+            return "Sphere";
+        default:
+            return "Unknown";
+    }
+}
+
 void World::startSimulation()
 {   
     PhysicsEngine physicsEngine;
@@ -68,11 +82,18 @@ void World::startSimulation()
     WorldObject cube(RenderType::CUBE);  
     cube.createRigidBody(); 
 
+    WorldObject cube2(RenderType::CUBE);
+    cube.createRigidBody();
+ 
+    cube2.position = glm::vec3(-2,2,0);
+    cube2.createRigidBody();
+  
     WorldObject line(RenderType::LINE);
    // WorldObjectRenderer worldRenderer;   
     line.position = glm::vec3(0, -1.5 ,0);
     
     worldRenderer->initRenderData();
+
     
     glm::vec3 forceToApplyAt = glm::vec3(-0.3f, 0.5f, 0.0f); // in object coords
     glm::vec3 forceToApply = glm::vec3(50,-10, 0) ; // end point
@@ -92,11 +113,20 @@ void World::startSimulation()
     LinearForce linearForce;
     linearForce.force = forceToApply;
     
+   
+    this->addObject(cube);
+    this->addObject(line);
+    this->addObject(cube2);
+    for(WorldObject *obj: this->worldObjects){
+        std::string name = objectTypeToString(obj->renderType);
+        std::cout << name << "\n";
+    }
     /**  
      * Add in the force were applying as of right now.
      * This will be changed soon to include user input.
     **/
     linearForce.addForceAtPoint(&cube.rigidBody.value(), forceToApplyAt);
+    linearForce.addForceAtPoint(&cube2.rigidBody.value(), forceToApplyAt);
 
     while(!glfwWindowShouldClose(window)){
         
