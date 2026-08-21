@@ -146,8 +146,11 @@ void World::startSimulation()
         // calculate physics
           
         // If its not paused, calculate the physics.
+        // If its not paused, calculate the physics for every world object that has a rigid body.
         if(!pause){
-            physicsEngine.updateObject(&cube, deltaTime);
+            for(WorldObject* obj: this->worldObjects){
+                  physicsEngine.updateObject(obj, deltaTime);
+            }   
         }
         
         //  Render world objects after physics calculation
